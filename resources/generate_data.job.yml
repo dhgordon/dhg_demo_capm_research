@@ -1,0 +1,43 @@
+resources:
+  jobs:
+    generate_data:
+      name: "[${bundle.target}] Research Copilot - synthetic source exports"
+      description: >-
+        mode=generate writes the synthetic source-system exports (live periods 2024Q4-2026Q2 plus the held-back 2026Q3)
+        to the raw_landing volume. mode=release copies the held-back 2026Q3 into the live folders for the demo (D-035).
+      tags:
+        project: capm-research-copilot
+        aidevkit_project: ai-dev-kit
+      # STANDARD: one-off batch, nobody waits on it with a deadline.
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      parameters:
+        - name: mode
+          default: "generate"
+        - name: regenerate_text
+          default: "false"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - databricks-sdk==0.176.0
+      tasks:
+        - task_key: generate
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/data/generate.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --volume
+              - ${resources.volumes.raw_landing.name}
+              - --model
+              - ${var.text_model}
+              - --mode
+              - "{{job.parameters.mode}}"
+              - --regenerate_text
+              - "{{job.parameters.regenerate_text}}"
+          timeout_seconds: 3600

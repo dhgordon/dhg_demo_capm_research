@@ -287,3 +287,36 @@ Every decision made during the build: the decision, the options considered, and 
   - (3) Three jobs, with the access test as its own job because it runs as the service principal.
 - **Alternatives:** (1) a sync task copying review rows into `research.update_status`; (2) the same model as the text generator; (3) folding the access test into another job.
 - **Why:** [REWRITE IN YOUR WORDS]
+
+## D-034 — Generator revision: volume, file name, column style (K1–K3)
+- **Date:** 2026-12-15
+- **Decision:**
+  - (K1) Keep the volume `raw_landing`. The prompt's `landing` is the same role under a different name.
+  - (K2) Rename the generator to `src/data/generate.py`.
+  - (K3) Revise D-016 to source-system column names, with different field names for the same thing (fundamentals `TICKER`, estimates `symbol`, news `tkr`).
+- **Alternatives:** (K1) create `landing` and drop `raw_landing`; (K2) keep `generate_data.py`; (K3) keep clean snake_case names.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-035 — Source files and per-period layout, with the demo quarter held back
+- **Date:** 2026-12-15
+- **Decision:**
+  - Five feeds: coverage (internal), fundamentals and estimates (two vendors), transcripts and news.
+  - One folder per fiscal quarter (`period=YYYYQn`), with a control-total manifest per feed and period, written last.
+  - 2024Q4–2026Q2 land up front. **2026Q3 is held back** in `_holdback/` and released live during the demo.
+- **Alternatives:** single files per dataset (the original D-013 layout), with no holdback.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-036 — Messiness and planted findings F1–F8
+- **Date:** 2026-12-15
+- **Decision:** Plant F1–F8 (answer key in evidence/00_answer_key.md) in addition to the story signals S1–S3:
+  - F1: 2 duplicates.
+  - F2: 1 manifest mismatch.
+  - F3: 1 missing EPS value.
+  - F4: 4 unknown-ticker news items.
+  - F5: 6 trailing-space tickers.
+  - F6: 3 late news items.
+  - F7: 3 thin-consensus rows.
+  - F8: 4 missing guidance values.
+  All selections are fixed lists or seeded, so the counts are stable.
+- **Alternatives:** the original 3 planted problems only (D-011).
+- **Why:** [REWRITE IN YOUR WORDS]

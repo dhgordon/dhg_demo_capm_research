@@ -1,6 +1,6 @@
 # Build Plan
 
-> **Status: approved with recommendations (D-033).** Design decisions D-013–D-032 are recorded in DECISIONS.md. Implementation budget: about 7.5 hours (§6). The data generation (B2) is already built and run (D-014–D-017, D-021). Its schema is in src/data/SPEC.md.
+> **Status: approved with recommendations (D-033). Source layout revised by D-034–D-036 (see src/data/SPEC.md §5).** Design decisions D-013–D-032 are recorded in DECISIONS.md. Implementation budget: about 7.5 hours (§6). The data generation (B2) is already built and run (D-014–D-017, D-021). Its schema is in src/data/SPEC.md.
 
 Everything lives in `capm_research_copilot_catalog.research` (below, `research.` is short for that) and is deployed with one Declarative Automation Bundle.
 
@@ -10,7 +10,8 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
  generate_data job (manual, done)                                    [B2]
         │ writes
         ▼
- /Volumes/…/research/raw_landing/{issuers,financials,consensus,transcripts,news}/
+ /Volumes/…/research/raw_landing/{coverage,fundamentals,estimates,transcripts,news,_manifests}/period=YYYYQn/
+        (2026Q3 held back in _holdback/; job generate_data mode=release copies it in live, D-035)
         │ file-arrival trigger (D-032) starts job research_copilot_daily
         ▼
  ┌──────────── Lakeflow pipeline research_pipeline (SQL, serverless) ────────────┐
