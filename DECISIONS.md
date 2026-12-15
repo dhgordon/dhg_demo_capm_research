@@ -40,3 +40,13 @@ Every decision made during the build: the decision, the options considered, and 
   - (a) Personal account with the noreply email, or (b) the work email, which would be public.
   - (c) The AI tool commits, which adds a co-author trailer that names an internal tool; (d) the builder commits; (e) commit locally only and wait before pushing.
 - **Why:** [YOUR WORDS]
+
+## D-005 — Use case framing
+
+- **Date:** 2026-12-15
+- **Decision:** Framing A, the earnings-day issuer update. When an issuer reports, the system flags surprises and drafts a sourced update for the analyst to review and approve.
+- **Options considered:**
+  - (A) Earnings-day issuer update. Matches the success metric directly.
+  - (B) New sector coverage. A strong headcount message, but it measures initiation time rather than update time.
+  - (C) Morning research brief. Fits the metric weakly and spreads thinly across issuers.
+- **Why:** [YOUR WORDS]
