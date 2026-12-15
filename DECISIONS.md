@@ -181,3 +181,30 @@ Every decision made during the build: the decision, the options considered, and 
   - (b) Keep the host out of the repo.
 - **Why:** [YOUR WORDS]
 - **Evidence:** evidence/bundle_deploy.md
+
+## D-019 — No ML model: GenAI only, with rule-based ranking
+
+- **Date:** 2026-12-15
+- **Decision:** Drop the ML ranking model. GenAI judges call tone and writes the sourced drafts. The morning queue is ranked by transparent rules (surprise against consensus, plus the GenAI tone flag). This meets the FE Bar's "ML or GenAI" requirement through GenAI.
+- **Options considered:**
+  - (a) Drop ML and rely on GenAI, with rule-based ranking.
+  - (b) Keep ML with a real job, such as predicting which updates need the most analyst time.
+- **Why:** [YOUR WORDS]
+
+## D-020 — Use case approved
+
+- **Date:** 2026-12-15
+- **Decision:** Approved USE_CASE.md as written, including discovery assumptions Q1–Q8, the value case, the sourced "why now" pressures and the peak-fortnight opening. The 5 [CHECK] items are to be confirmed in their sources before the deck.
+- **Options considered:**
+  - (1) Approve as is.
+  - (2) Approve with changes.
+- **Why:** [YOUR WORDS]
+
+## D-021 — Report dates: weekdays only; planted issuers report the same evening
+
+- **Date:** 2026-12-15
+- **Decision:** All report dates fall on weekdays. ZDRV, ZFNW and ZPRV report Q3 2026 on Thursday 2026-10-29, so the demo opens on Friday 2026-10-30 with all three in the queue. The text is regenerated so the transcripts' call dates match.
+- **Options considered:**
+  - (a) Fix the dates and regenerate.
+  - (b) Keep the generated dates, which leaves 4 weekend reports and the three planted issuers on different days.
+- **Why:** [YOUR WORDS]

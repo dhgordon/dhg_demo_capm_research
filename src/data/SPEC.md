@@ -8,6 +8,7 @@
 - **Coverage universe:** 15 issuers in 3 sectors of 5 (D-009, D-010)
 - **History:** 8 quarters, Q4 2024 through Q3 2026 (2024Q4–2026Q3), in calendar quarters
 - **Quarter the demo opens on:** Q3 2026, which has just been reported
+- **Report dates (D-021):** weekdays only. Dravmont (ZDRV), Fenwarrow (ZFNW) and Pruvelle (ZPRV) all report Q3 2026 on the evening of Thursday 2026-10-29, so the demo morning is Friday 2026-10-30. The other Q3 reports fall on weekdays between 2026-10-20 and 2026-11-10. Each consensus snapshot is dated the previous weekday.
 
 | Sector | Issuer (synthetic) | Ticker |
 |---|---|---|
@@ -56,6 +57,7 @@ These checks must pass, and their output is committed as text evidence:
 3. All other issuers are within ±3% of consensus for Q3 2026.
 4. Q1: exactly 2 duplicated Q3 2026 rows. Q2: exactly 1 missing EPS value (ZTSR, Q2 2026). Q3: exactly 4 news rows with ticker `ZXQV`.
 5. No real company names, tickers or people's names appear anywhere in the data.
+6. Every report date is a weekday, and ZDRV, ZFNW and ZPRV report Q3 2026 on 2026-10-29 (D-021).
 
 ## 5. Dataset schemas — approved (D-016)
 

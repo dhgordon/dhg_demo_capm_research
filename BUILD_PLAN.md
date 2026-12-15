@@ -22,7 +22,7 @@ Everything lives in `capm_research_copilot_catalog.research` and is deployed wit
 | B2 | How the synthetic data is generated | Decided (D-014, D-015) |
 | B3 | Pipeline tables and data-quality rules (drop, quarantine or fail) | OPEN |
 | B4 | Governance: access rules, tags, lineage evidence | OPEN |
-| B5 | AI approach: how issuers are flagged, and how drafts are written and sourced | OPEN |
+| B5 | AI approach: how drafts are written and sourced (GenAI only; no ML model, D-019) | OPEN |
 | B6 | Lakebase tables: synced data plus workflow state | OPEN |
 | B7 | Genie agent: tables, instructions, sample questions | OPEN |
 | B8 | App: framework and screens | OPEN |
