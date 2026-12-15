@@ -63,6 +63,29 @@ The tickers first proposed for the rejected issuer names (ZQLM, ZVTR, ZKLM, ZHLV
 | 27 | Fenwarrow | No results | **Accept** |
 | 28 | Drossmere | No results (near match only: Drexmere) | **Accept** |
 
-**Result:** 16 of 28 accepted, enough for 1 firm and 15 issuers. Which name goes to the firm and to each sector is still to be decided.
+**Result:** 16 of 28 accepted, enough for 1 firm and 15 issuers.
+
+## Final assignment (D-010, approved 2026-12-15)
+
+**Research firm:** Hollinvarre Capital Research (synthetic). Hollinvarre is accepted name #23; the firm has no ticker.
+
+| Sector | Issuer (synthetic) | Ticker |
+|---|---|---|
+| Semiconductors | Dravmont Semiconductor | ZDRV |
+| Semiconductors | Quendrill Microdevices | ZQND |
+| Semiconductors | Varnoch Silicon | ZVRN |
+| Semiconductors | Tessaroy Systems | ZTSR |
+| Semiconductors | Orrisbay Photonics | ZORB |
+| Regional banks | Carrowmede Bancorp | ZCRW |
+| Regional banks | Ostrewick Financial | ZOSW |
+| Regional banks | Fenwarrow Bank | ZFNW |
+| Regional banks | Drossmere Bancshares | ZDRS |
+| Regional banks | Brinnoway Savings | ZBRN |
+| Specialty retail | Marlowfen Outfitters | ZMRF |
+| Specialty retail | Tibbercraft Home | ZTBC |
+| Specialty retail | Pruvelle Beauty | ZPRV |
+| Specialty retail | Yarrowcleft Outdoor | ZYRW |
+| Specialty retail | Quorlane Apparel | ZQRL |
+
 
 Note: this check lowers the risk but can't prove no business anywhere uses a name. Very small or unindexed businesses may not show up in search results.

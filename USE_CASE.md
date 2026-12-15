@@ -31,6 +31,30 @@ All personas are fictional roles. No real people or firms appear.
 | **Equity research analyst** (primary user) | Covers 15–20 issuers. Reviews, edits and approves the AI-drafted update. | A ranked queue of issuers that need attention, a sourced draft, and fast edit and approve. |
 | **Head of Capital Markets Research** (sponsor) | Asks portfolio-level questions across the coverage universe. | Answers in plain language from Genie, and evidence of time saved. |
 
+## 3b. Fictional firm and coverage universe — decided (D-010)
+
+All names are invented and were checked under the strict rule (D-008, evidence/name_check.md). Every issuer is labeled "(synthetic)" in the data and in the app.
+
+**Research firm:** Hollinvarre Capital Research (synthetic)
+
+| Sector | Issuer (synthetic) | Ticker |
+|---|---|---|
+| Semiconductors | Dravmont Semiconductor | ZDRV |
+| Semiconductors | Quendrill Microdevices | ZQND |
+| Semiconductors | Varnoch Silicon | ZVRN |
+| Semiconductors | Tessaroy Systems | ZTSR |
+| Semiconductors | Orrisbay Photonics | ZORB |
+| Regional banks | Carrowmede Bancorp | ZCRW |
+| Regional banks | Ostrewick Financial | ZOSW |
+| Regional banks | Fenwarrow Bank | ZFNW |
+| Regional banks | Drossmere Bancshares | ZDRS |
+| Regional banks | Brinnoway Savings | ZBRN |
+| Specialty retail | Marlowfen Outfitters | ZMRF |
+| Specialty retail | Tibbercraft Home | ZTBC |
+| Specialty retail | Pruvelle Beauty | ZPRV |
+| Specialty retail | Yarrowcleft Outdoor | ZYRW |
+| Specialty retail | Quorlane Apparel | ZQRL |
+
 ## 4. End-to-end journey (business view)
 
 Each stage uses the output of the one before it. Technical choices are decided later, in BUILD_PLAN.md.
@@ -58,6 +82,5 @@ Each stage uses the output of the one before it. Technical choices are decided l
 
 ## 7. Open decisions
 
-1. Which accepted name goes to the firm and to each issuer. The style and clash rule are decided (D-008), and 16 names are checked in evidence/name_check.md.
-2. Which data issues to plant (for example an earnings miss or a guidance cut).
-3. The baseline and target numbers in section 5.
+1. Which data issues to plant (for example an earnings miss or a guidance cut).
+2. The baseline and target numbers in section 5.

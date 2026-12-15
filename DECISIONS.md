@@ -88,3 +88,13 @@ Every decision made during the build: the decision, the options considered, and 
   - (B) 12 issuers in 3 sectors of 4.
   - (C) 9 issuers in 3 sectors of 3.
 - **Why:** [YOUR WORDS]
+
+## D-010 — Firm and issuer names
+
+- **Date:** 2026-12-15
+- **Decision:** Approved the proposed assignment as it is. The firm is Hollinvarre Capital Research (synthetic), and the 15 issuers are listed in USE_CASE.md section 3b and evidence/name_check.md.
+- **Options considered:**
+  - (a) Approve the proposed assignment.
+  - (b) Swap some names.
+  - (c) Change the suffixes.
+- **Why:** [YOUR WORDS]
