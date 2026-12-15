@@ -77,7 +77,9 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
   It also runs one lineage query from source file to draft.
 - **Evidence:** `evidence/access_test.md`, `evidence/lineage.md`.
 
-### 2.3 GenAI (the intelligent step)
+### 2.3 GenAI (the intelligent step) — built (D-040–D-042), evidence/04_ai_output.md and 05_ai_evaluation.md
+> **As built:** score components stored in gold; job task `ai_signals_and_drafts` (databricks-gpt-5-4, strict JSON, temperature 0) writes `gold_issuer_signals`, `gold_update_drafts` and `ai_inputs`, plus the view `gold_coverage_queue`; job task `evaluate_drafts` (MLflow 3, 4 Guidelines judges on databricks-claude-opus-5-5) writes `eval_results` and `eval_judgments`. The text below is the original plan.
+
 - **Story:** reads the transcript and news for tone, and writes the first draft with a source for every claim.
 - **In:** `gold_earnings_surprise`, `silver_transcripts`, `silver_news` (timing rule: EVAL_PROTOCOL.md §4).
 - **Out:**
@@ -88,7 +90,9 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **Verify:** task `evaluate_drafts` runs EVAL_PROTOCOL.md M1–M6: the automatic checks plus `mlflow.genai.evaluate` judges.
 - **Evidence:** `evidence/eval_results.md`, `evidence/ai_samples.md` (the three planted drafts in full).
 
-### 2.4 Lakebase (operational serving)
+### 2.4 Lakebase (operational serving) — built (D-043), evidence/07_lakebase.md
+> **As built:** `workflow.update_reviews` plus `workflow.review_events` (trigger), refreshed by the job task `sync_lakebase` (upsert of machine columns only). Synced tables were not used. Exposed to UC through Lakehouse Sync (CDC, Beta) and the view `research.v_update_status` (D-044), because the catalog registration failed (no CREATE CATALOG). The text below is the original plan.
+
 - **Story:** the live workflow (draft, in review, approved), and the system of record for who approved what and when.
 - **In:** synced from `gold_coverage_queue` and `gold_update_drafts`.
 - **Out (written by the app):** `update_reviews`, one row per issuer and quarter, with status, edited text and timestamps `draft_ready_at`, `first_edit_at`, `approved_at`; and `review_events`, an append-only audit log.
@@ -96,7 +100,9 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **Verify:** compare row counts in the synced tables with gold. A scripted approve of one draft through the app's data layer changes the status in Postgres, the change shows in `v_update_status`, and Genie returns it.
 - **Evidence:** `evidence/lakebase.md`.
 
-### 2.5 Genie agent
+### 2.5 Genie agent — built (D-045), evidence/08_genie.md
+> **As built:** space "Research Coverage (synthetic)" over `gold_coverage_results` plus the governed `v_update_status`; 15 benchmarks, 15/15 matching via the Conversation API. The text below is the original plan.
+
 - **Story:** the Head of Research asks across coverage, including whether updates are on time.
 - **In:** `gold_earnings_surprise`, `gold_issuer_signals`, `gold_coverage_queue`, `v_update_status`.
 - **Features:** a Genie space with table comments, instructions (definitions of surprise, "late", sectors), 5 example SQL queries and trusted questions.

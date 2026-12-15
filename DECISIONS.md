@@ -362,3 +362,40 @@ Every decision made during the build: the decision, the options considered, and 
 - **Decision:** Option A. M6 = the binary grounded judge with a pass rate of at least 0.9, with failing drafts listed by name. Relevance is not measured; the other three judges are reported alongside.
 - **Alternatives:** (B) add a numeric groundedness judge and a relevance judge, for six judges.
 - **Why:** [REWRITE IN YOUR WORDS]
+
+## D-042 — One honest iteration: prompt v2 plus a stricter M5
+- **Date:** 2026-12-15
+- **Decision:** After the frozen v1 run passed every measure, a manual review found an invalid source ID in a tone reason. The builder approved:
+  - prompt v2, where the tone task has its own rules and no IDs in text;
+  - a stricter M5, which checks every ID written anywhere in the text (dated protocol note added before the v2 result).
+  - **Outcome:** the targeted defect is fixed, but v2 shows 2 new failures (ZFNW M4: a transcript figure repeated to flag a mismatch; ZQND M5: a non-verbatim tone quote). No "accurate, sourced draft" claim (protocol §6). The iteration stops at one, as instructed.
+- **Alternatives:** keep v1 and report the original pass; iterate until everything passes, which would overfit the evaluation quarter.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-043 — Lakebase workflow records and refresh pattern
+- **Date:** 2026-12-15
+- **Decision:**
+  - One review per `ticker × fiscal_quarter` in `workflow.update_reviews`. Machine-owned columns are refreshed from gold; human-owned columns are written by the app; `draft_ready_at` and the default `due_at` (report date + 1 day, 17:00) are set on insert.
+  - Append-only `workflow.review_events`, written by a trigger with one row per changed field.
+  - Constraints: a unique key, the allowed statuses, and an approval that records who and when.
+  - Refresh is a **job-task upsert** (`sync_lakebase`, psycopg, SDK OAuth credential). This revises D-027's synced-table idea.
+  - The existing Autoscaling project `research-workbench` is reused.
+- **Alternatives:** a synced table plus a separate app table (D-027).
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-044 — Review status into Unity Catalog with Lakehouse Sync (CDC, Beta), replacing the D-033 catalog registration
+- **Date:** 2026-12-15
+- **Decision:** Option A. Lakehouse Sync streams the Lakebase `workflow` schema's change history into `capm_research_copilot_catalog.research_workflow`. The view `research.v_update_status` holds the latest row per review, without draft text or notes, for Genie. The tables need REPLICA IDENTITY FULL. Measured latency was about 24 seconds.
+- **Alternatives:** (B) a Delta snapshot export in the sync task, which isn't live. The D-033 plan (registering a catalog) is blocked, because there's no CREATE CATALOG on the metastore.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-045 — Genie agent: questions, tables, definitions
+- **Date:** 2026-12-15
+- **Decision:**
+  - All 15 proposed benchmark questions.
+  - Tables: `gold_coverage_results`, plus `v_update_status` rebuilt as a **governed** view (sector filter; tone and queue rank masked).
+  - Definitions: miss < -3%, beat > +3%, otherwise in line; **late = not approved within 24 hours of the draft being ready**.
+  - 4 reviews approved so Q12 and Q13 have data.
+  - Text instructions, 4 example SQL pairs, 1 join and 5 starter questions. The space is exported to `src/genie/space.json`.
+- **Alternatives:** include the ungoverned queue and signals tables; define "late" against `due_at` (blocked by the demo-clock mismatch).
+- **Why:** [REWRITE IN YOUR WORDS]

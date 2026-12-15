@@ -1,0 +1,998 @@
+[
+ {
+  "n": 1,
+  "question": "Which issuers missed EPS consensus by more than 5% in 2026Q3?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `ticker`, `issuer_name`, `eps_surprise_pct` FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results` WHERE `fiscal_quarter` = '2026Q3' AND `eps_surprise_pct` < -5 AND `ticker` IS NOT NULL AND `issuer_name` IS NOT NULL AND `eps_surprise_pct` IS NOT NULL ORDER BY `eps_surprise_pct` ASC",
+  "genie_text": "In **2026Q3**, **2 issuers** missed EPS consensus by more than **5%**: **Fenwarrow Bank** (**ZFNW**) at **-16.4%** and **Dravmont Semiconductor** (**ZDRV**) at **-12.7%**. **Fenwarrow Bank** had the larger miss of the two.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "eps_surprise_pct"
+  ],
+  "genie_rows": [
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "-16.4"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "-12.7"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "-16.4"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "-12.7"
+   ]
+  ],
+  "expected_columns": [
+   "ticker",
+   "issuer_name",
+   "eps_surprise_pct"
+  ],
+  "match": true
+ },
+ {
+  "n": 2,
+  "question": "What are the top 3 issuers by attention score this quarter, and why?",
+  "status": "COMPLETED",
+  "genie_sql": "WITH `latest_q` AS (\n  SELECT MAX(`fiscal_quarter`) AS `fiscal_quarter`\n  FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results`\n  WHERE `fiscal_quarter` IS NOT NULL\n), `ranked` AS (\n  SELECT\n    `ticker`,\n    `issuer_name`,\n    `fiscal_quarter`,\n    `rule_score`,\n    `score_reasons`,\n    RANK() OVER (ORDER BY `rule_score` DESC, `ticker` ASC) AS `attention_rank`\n  FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results`\n  WHERE `fiscal_quarter` = (SELECT `fiscal_quarter` FROM `latest_q`)\n    AND `rule_score` IS NOT NULL\n    AND `ticker` IS NOT NULL\n)\nSELECT\n  `ticker`,\n  `issuer_name`,\n  `fiscal_quarter`,\n  `rule_score`,\n  `score_reasons`,\n  `attention_rank`\nFROM `ranked`\nWHERE `attention_rank` <= 3\nORDER BY `attention_rank` ASC, `rule_score` DESC, `ticker` ASC",
+  "genie_text": "This quarter (**2026Q3**), the top 3 issuers by attention score are **Dravmont Semiconductor (ZDRV)** at **29.9**, **Fenwarrow Bank (ZFNW)** at **28.0**, and **Pruvelle Beauty (ZPRV)** at **16.5**. They rank highest because of the following flagged issues:\n- **Dravmont Semiconductor**: EPS miss **12.7%**, revenue **4.2% below** consensus, guidance **8.0% below** consensus, and gross margin down **310 bps** quarter over quarter\n- **Fenwarrow Bank**: EPS miss **16.4%** and credit provisions up **161.1%** quarter over quarter\n- **Pruvelle Beauty**: EPS beat **10.0%**, but inventory rose **22.0%** year over year\nAcross all 3 issuers returned, the highest-priority names are driven mainly by earnings misses and other operating pressure, while the third-ranked name stands out for inventory build despite an EPS beat.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "fiscal_quarter",
+   "rule_score",
+   "score_reasons",
+   "attention_rank"
+  ],
+  "genie_rows": [
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2026Q3",
+    "29.9",
+    "EPS miss 12.7%; revenue -4.2% vs consensus; guidance -8.0% vs consensus; gross margin -310 bps q/q",
+    "1"
+   ],
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "2026Q3",
+    "28.0",
+    "EPS miss 16.4%; credit provisions +161.1% q/q",
+    "2"
+   ],
+   [
+    "ZPRV",
+    "Pruvelle Beauty",
+    "2026Q3",
+    "16.5",
+    "EPS beat 10.0%; inventory +22.0% y/y",
+    "3"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "29.9",
+    "EPS miss 12.7%; revenue -4.2% vs consensus; guidance -8.0% vs consensus; gross margin -310 bps q/q"
+   ],
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "28.0",
+    "EPS miss 16.4%; credit provisions +161.1% q/q"
+   ],
+   [
+    "ZPRV",
+    "Pruvelle Beauty",
+    "16.5",
+    "EPS beat 10.0%; inventory +22.0% y/y"
+   ]
+  ],
+  "expected_columns": [
+   "ticker",
+   "issuer_name",
+   "rule_score",
+   "score_reasons"
+  ],
+  "match": true
+ },
+ {
+  "n": 3,
+  "question": "How many issuers beat, were in line with, or missed EPS consensus in 2026Q3?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT CASE WHEN `eps_surprise_pct` > 3 THEN 'beat' WHEN `eps_surprise_pct` < -3 THEN 'miss' ELSE 'in line' END AS `outcome`, count(*) AS `issuers` FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results` WHERE `fiscal_quarter` = '2026Q3' GROUP BY 1 ORDER BY 1",
+  "genie_text": "In **2026Q3**, **1** issuer **beat** EPS consensus, **12** were **in line**, and **2** **missed**. Across all **15** issuers in the quarter, being **in line** was by far the most common outcome.",
+  "genie_columns": [
+   "outcome",
+   "issuers"
+  ],
+  "genie_rows": [
+   [
+    "beat",
+    "1"
+   ],
+   [
+    "in line",
+    "12"
+   ],
+   [
+    "miss",
+    "2"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "beat",
+    "1"
+   ],
+   [
+    "in line",
+    "12"
+   ],
+   [
+    "miss",
+    "2"
+   ]
+  ],
+  "expected_columns": [
+   "outcome",
+   "issuers"
+  ],
+  "match": true
+ },
+ {
+  "n": 4,
+  "question": "What was the average EPS surprise by sector in 2026Q3?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `sector`, round(avg(`eps_surprise_pct`), 1) AS `avg_eps_surprise_pct`\nFROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results`\nWHERE `fiscal_quarter` = '2026Q3'\n  AND `sector` IS NOT NULL\n  AND `eps_surprise_pct` IS NOT NULL\nGROUP BY `sector`\nORDER BY `sector`",
+  "genie_text": "In **2026Q3**, the average EPS surprise was **-3.3%** for **Regional banks**, **-2.0%** for **Semiconductors**, and **1.8%** for **Specialty retail**. Across the **3 sectors** shown, **Specialty retail** had the strongest average result, while **Regional banks** had the weakest.",
+  "genie_columns": [
+   "sector",
+   "avg_eps_surprise_pct"
+  ],
+  "genie_rows": [
+   [
+    "Regional banks",
+    "-3.3"
+   ],
+   [
+    "Semiconductors",
+    "-2.0"
+   ],
+   [
+    "Specialty retail",
+    "1.8"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "Regional banks",
+    "-3.3"
+   ],
+   [
+    "Semiconductors",
+    "-2.0"
+   ],
+   [
+    "Specialty retail",
+    "1.8"
+   ]
+  ],
+  "expected_columns": [
+   "sector",
+   "avg_eps_surprise_pct"
+  ],
+  "match": true
+ },
+ {
+  "n": 5,
+  "question": "Which issuers guided next-quarter revenue below consensus in 2026Q3, and by how much?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `ticker`, `issuer_name`, `guidance_gap_pct` FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results` WHERE `fiscal_quarter` = '2026Q3' AND `guidance_gap_pct` IS NOT NULL AND `guidance_gap_pct` < 0 ORDER BY `guidance_gap_pct` ASC, `ticker` ASC",
+  "genie_text": "In **2026Q3**, **12 issuers** guided next-quarter revenue below consensus. Examples include:\n- **Dravmont Semiconductor (ZDRV): -8.0%**\n- **Drossmere Bancshares (ZDRS): -1.4%**\n- **Carrowmede Bancorp (ZCRW): -1.3%**\n- **Marlowfen Outfitters (ZMRF): -1.3%**\n- **Tessaroy Systems (ZTSR): -1.3%**\n\nThe shortfall ranged from **-8.0%** to **-0.2%**, with **Dravmont Semiconductor** standing out as the largest cut versus consensus.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "guidance_gap_pct"
+  ],
+  "genie_rows": [
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "-8.0"
+   ],
+   [
+    "ZDRS",
+    "Drossmere Bancshares",
+    "-1.4"
+   ],
+   [
+    "ZCRW",
+    "Carrowmede Bancorp",
+    "-1.3"
+   ],
+   [
+    "ZMRF",
+    "Marlowfen Outfitters",
+    "-1.3"
+   ],
+   [
+    "ZTSR",
+    "Tessaroy Systems",
+    "-1.3"
+   ],
+   [
+    "ZYRW",
+    "Yarrowcleft Outdoor",
+    "-1.3"
+   ],
+   [
+    "ZPRV",
+    "Pruvelle Beauty",
+    "-1.0"
+   ],
+   [
+    "ZQND",
+    "Quendrill Microdevices",
+    "-1.0"
+   ],
+   [
+    "ZBRN",
+    "Brinnoway Savings",
+    "-0.6"
+   ],
+   [
+    "ZTBC",
+    "Tibbercraft Home",
+    "-0.6"
+   ],
+   [
+    "ZOSW",
+    "Ostrewick Financial",
+    "-0.5"
+   ],
+   [
+    "ZORB",
+    "Orrisbay Photonics",
+    "-0.2"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "-8.0"
+   ],
+   [
+    "ZDRS",
+    "Drossmere Bancshares",
+    "-1.4"
+   ],
+   [
+    "ZCRW",
+    "Carrowmede Bancorp",
+    "-1.3"
+   ],
+   [
+    "ZMRF",
+    "Marlowfen Outfitters",
+    "-1.3"
+   ],
+   [
+    "ZTSR",
+    "Tessaroy Systems",
+    "-1.3"
+   ],
+   [
+    "ZYRW",
+    "Yarrowcleft Outdoor",
+    "-1.3"
+   ],
+   [
+    "ZPRV",
+    "Pruvelle Beauty",
+    "-1.0"
+   ],
+   [
+    "ZQND",
+    "Quendrill Microdevices",
+    "-1.0"
+   ],
+   [
+    "ZBRN",
+    "Brinnoway Savings",
+    "-0.6"
+   ],
+   [
+    "ZTBC",
+    "Tibbercraft Home",
+    "-0.6"
+   ],
+   [
+    "ZOSW",
+    "Ostrewick Financial",
+    "-0.5"
+   ],
+   [
+    "ZORB",
+    "Orrisbay Photonics",
+    "-0.2"
+   ]
+  ],
+  "expected_columns": [
+   "ticker",
+   "issuer_name",
+   "guidance_gap_pct"
+  ],
+  "match": true
+ },
+ {
+  "n": 6,
+  "question": "How has Dravmont's EPS compared with consensus over the last 8 quarters?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `ticker`, `issuer_name`, `fiscal_quarter`, `report_date`, `eps_diluted`, `consensus_eps`, `eps_surprise_pct`, CASE WHEN `eps_surprise_pct` > 3 THEN 'beat' WHEN `eps_surprise_pct` < -3 THEN 'miss' ELSE 'in line' END AS `eps_vs_consensus` FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results` WHERE lower(`issuer_name`) LIKE '%dravmont%' OR lower(`ticker`) = 'dravmont' ORDER BY `fiscal_quarter`",
+  "genie_text": "Over the last **8 quarters**, Dravmont was **in line** with consensus in **7** quarters and had **1 miss**, in **2026Q3**, when EPS was **0.62** versus **0.71** consensus, a **-12.7%** surprise. Earlier quarters were tightly clustered around consensus, with surprises ranging from **0.0%** to **1.4%** through **2025Q4**, before slipping to **-1.3%** in **2026Q1** and **2026Q2**, suggesting a clear weakening into the latest quarter.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "fiscal_quarter",
+   "report_date",
+   "eps_diluted",
+   "consensus_eps",
+   "eps_surprise_pct",
+   "eps_vs_consensus"
+  ],
+  "genie_rows": [
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2024Q4",
+    "2025-02-06",
+    "0.70",
+    "0.69",
+    "1.4",
+    "in line"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2025Q1",
+    "2025-05-05",
+    "0.72",
+    "0.72",
+    "0.0",
+    "in line"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2025Q2",
+    "2025-07-24",
+    "0.74",
+    "0.73",
+    "1.4",
+    "in line"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2025Q3",
+    "2025-11-04",
+    "0.75",
+    "0.74",
+    "1.4",
+    "in line"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2025Q4",
+    "2026-01-21",
+    "0.73",
+    "0.72",
+    "1.4",
+    "in line"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2026Q1",
+    "2026-04-29",
+    "0.74",
+    "0.75",
+    "-1.3",
+    "in line"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2026Q2",
+    "2026-07-29",
+    "0.76",
+    "0.77",
+    "-1.3",
+    "in line"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "2026Q3",
+    "2026-10-29",
+    "0.62",
+    "0.71",
+    "-12.7",
+    "miss"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "2024Q4",
+    "0.70",
+    "0.69",
+    "1.4"
+   ],
+   [
+    "2025Q1",
+    "0.72",
+    "0.72",
+    "0.0"
+   ],
+   [
+    "2025Q2",
+    "0.74",
+    "0.73",
+    "1.4"
+   ],
+   [
+    "2025Q3",
+    "0.75",
+    "0.74",
+    "1.4"
+   ],
+   [
+    "2025Q4",
+    "0.73",
+    "0.72",
+    "1.4"
+   ],
+   [
+    "2026Q1",
+    "0.74",
+    "0.75",
+    "-1.3"
+   ],
+   [
+    "2026Q2",
+    "0.76",
+    "0.77",
+    "-1.3"
+   ],
+   [
+    "2026Q3",
+    "0.62",
+    "0.71",
+    "-12.7"
+   ]
+  ],
+  "expected_columns": [
+   "fiscal_quarter",
+   "eps_diluted",
+   "consensus_eps",
+   "eps_surprise_pct"
+  ],
+  "match": true
+ },
+ {
+  "n": 7,
+  "question": "How did the average revenue surprise in Semiconductors compare with Regional banks in 2026Q2 and 2026Q3?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `fiscal_quarter`, `sector`, round(avg(`revenue_surprise_pct`), 1) AS `avg_revenue_surprise_pct`\nFROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results`\nWHERE `sector` IN ('Semiconductors', 'Regional banks')\n  AND `fiscal_quarter` IN ('2026Q2', '2026Q3')\n  AND `sector` IS NOT NULL\n  AND `fiscal_quarter` IS NOT NULL\nGROUP BY `fiscal_quarter`, `sector`\nORDER BY `fiscal_quarter`, `sector`",
+  "genie_text": "In **2026Q2**, Semiconductors had a higher average revenue surprise than Regional banks: **0.4%** versus **-0.4%**. In **2026Q3**, Regional banks were higher at **-0.2%** versus **-1.4%** for Semiconductors. Across these 4 sector-quarter results, Semiconductors weakened more sharply from Q2 to Q3, falling **1.8 percentage points** versus a **0.2-point** improvement for Regional banks.",
+  "genie_columns": [
+   "fiscal_quarter",
+   "sector",
+   "avg_revenue_surprise_pct"
+  ],
+  "genie_rows": [
+   [
+    "2026Q2",
+    "Regional banks",
+    "-0.4"
+   ],
+   [
+    "2026Q2",
+    "Semiconductors",
+    "0.4"
+   ],
+   [
+    "2026Q3",
+    "Regional banks",
+    "-0.2"
+   ],
+   [
+    "2026Q3",
+    "Semiconductors",
+    "-1.4"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "Regional banks",
+    "2026Q2",
+    "-0.4"
+   ],
+   [
+    "Regional banks",
+    "2026Q3",
+    "-0.2"
+   ],
+   [
+    "Semiconductors",
+    "2026Q2",
+    "0.4"
+   ],
+   [
+    "Semiconductors",
+    "2026Q3",
+    "-1.4"
+   ]
+  ],
+  "expected_columns": [
+   "sector",
+   "fiscal_quarter",
+   "avg_revenue_surprise_pct"
+  ],
+  "match": true
+ },
+ {
+  "n": 8,
+  "question": "Which 3 issuers' EPS surprise worsened most from 2026Q2 to 2026Q3?",
+  "status": "COMPLETED",
+  "genie_sql": "WITH `issuer_changes` AS (\n  SELECT\n    `ticker`,\n    `issuer_name`,\n    MAX(CASE WHEN `fiscal_quarter` = '2026Q2' THEN `eps_surprise_pct` END) AS `eps_surprise_2026Q2_pct`,\n    MAX(CASE WHEN `fiscal_quarter` = '2026Q3' THEN `eps_surprise_pct` END) AS `eps_surprise_2026Q3_pct`\n  FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results`\n  WHERE `fiscal_quarter` IN ('2026Q2', '2026Q3')\n    AND `ticker` IS NOT NULL\n    AND `issuer_name` IS NOT NULL\n    AND `eps_surprise_pct` IS NOT NULL\n  GROUP BY `ticker`, `issuer_name`\n  HAVING MAX(CASE WHEN `fiscal_quarter` = '2026Q2' THEN `eps_surprise_pct` END) IS NOT NULL\n     AND MAX(CASE WHEN `fiscal_quarter` = '2026Q3' THEN `eps_surprise_pct` END) IS NOT NULL\n), `ranked` AS (\n  SELECT\n    `ticker`,\n    `issuer_name`,\n    `eps_surprise_2026Q2_pct`,\n    `eps_surprise_2026Q3_pct`,\n    ROUND(`eps_surprise_2026Q3_pct` - `eps_surprise_2026Q2_pct`, 1) AS `eps_surprise_change_pct`,\n    RANK() OVER (ORDER BY (`eps_surprise_2026Q3_pct` - `eps_surprise_2026Q2_pct`) ASC) AS `worsened_rank`\n  FROM `issuer_changes`\n)\nSELECT\n  `ticker`,\n  `issuer_name`,\n  `eps_surprise_2026Q2_pct`,\n  `eps_surprise_2026Q3_pct`,\n  `eps_surprise_change_pct`\nFROM `ranked`\nWHERE `worsened_rank` <= 3\nORDER BY `worsened_rank`, `ticker`",
+  "genie_text": "The 3 issuers whose EPS surprise worsened the most from **2026Q2** to **2026Q3** were **Fenwarrow Bank** (**ZFNW**), **Dravmont Semiconductor** (**ZDRV**), and **Ostrewick Financial** (**ZOSW**). Their changes were **-17.1** points (from **0.7%** to **-16.4%**), **-11.4** points (from **-1.3%** to **-12.7%**), and **-1.5** points (from **1.5%** to **0.0%**), respectively; across all 3 results shown, **Fenwarrow Bank** had the sharpest deterioration.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "eps_surprise_2026Q2_pct",
+   "eps_surprise_2026Q3_pct",
+   "eps_surprise_change_pct"
+  ],
+  "genie_rows": [
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "0.7",
+    "-16.4",
+    "-17.1"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "-1.3",
+    "-12.7",
+    "-11.4"
+   ],
+   [
+    "ZOSW",
+    "Ostrewick Financial",
+    "1.5",
+    "0.0",
+    "-1.5"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "ZFNW",
+    "0.7",
+    "-16.4",
+    "-17.1"
+   ],
+   [
+    "ZDRV",
+    "-1.3",
+    "-12.7",
+    "-11.4"
+   ],
+   [
+    "ZOSW",
+    "1.5",
+    "0.0",
+    "-1.5"
+   ]
+  ],
+  "expected_columns": [
+   "ticker",
+   "q2_eps_surprise_pct",
+   "q3_eps_surprise_pct",
+   "change_pts"
+  ],
+  "match": true
+ },
+ {
+  "n": 9,
+  "question": "For Specialty retail, show each issuer's EPS and revenue versus consensus in 2026Q3",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `ticker`, `issuer_name`, `eps_diluted`, `consensus_eps`, `eps_surprise_pct`, `revenue_musd`, `consensus_revenue_musd`, `revenue_surprise_pct` FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results` WHERE `sector` = 'Specialty retail' AND `fiscal_quarter` = '2026Q3' AND `issuer_name` IS NOT NULL AND `ticker` IS NOT NULL ORDER BY `issuer_name`, `ticker`",
+  "genie_text": "Here are all **5 Specialty retail issuers** in **2026Q3** with EPS and revenue versus consensus:\n- **Marlowfen Outfitters (ZMRF):** EPS **1.31 vs 1.31** consensus (**0.0%**); revenue **$1,385.0M vs $1,395.6M** (**-0.8%**)\n- **Pruvelle Beauty (ZPRV):** EPS **0.88 vs 0.80** consensus (**10.0%**); revenue **$1,863.0M vs $1,853.8M** (**0.5%**)\n- **Quorlane Apparel (ZQRL):** EPS **0.89 vs 0.90** consensus (**-1.1%**); revenue **$779.5M vs $771.9M** (**1.0%**)\n- **Tibbercraft Home (ZTBC):** EPS **0.72 vs 0.72** consensus (**0.0%**); revenue **$1,512.4M vs $1,519.5M** (**-0.5%**)\n- **Yarrowcleft Outdoor (ZYRW):** EPS **1.19 vs 1.19** consensus (**0.0%**); revenue **$1,851.9M vs $1,863.1M** (**-0.6%**)\nOnly **Pruvelle Beauty** beat consensus on both EPS and revenue, while **three issuers** were exactly in line on EPS and **three issuers** came in below revenue expectations.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "eps_diluted",
+   "consensus_eps",
+   "eps_surprise_pct",
+   "revenue_musd",
+   "consensus_revenue_musd",
+   "revenue_surprise_pct"
+  ],
+  "genie_rows": [
+   [
+    "ZMRF",
+    "Marlowfen Outfitters",
+    "1.31",
+    "1.31",
+    "0.0",
+    "1385.0",
+    "1395.6",
+    "-0.8"
+   ],
+   [
+    "ZPRV",
+    "Pruvelle Beauty",
+    "0.88",
+    "0.80",
+    "10.0",
+    "1863.0",
+    "1853.8",
+    "0.5"
+   ],
+   [
+    "ZQRL",
+    "Quorlane Apparel",
+    "0.89",
+    "0.90",
+    "-1.1",
+    "779.5",
+    "771.9",
+    "1.0"
+   ],
+   [
+    "ZTBC",
+    "Tibbercraft Home",
+    "0.72",
+    "0.72",
+    "0.0",
+    "1512.4",
+    "1519.5",
+    "-0.5"
+   ],
+   [
+    "ZYRW",
+    "Yarrowcleft Outdoor",
+    "1.19",
+    "1.19",
+    "0.0",
+    "1851.9",
+    "1863.1",
+    "-0.6"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "ZMRF",
+    "Marlowfen Outfitters",
+    "1.31",
+    "1.31",
+    "0.0",
+    "1385.0",
+    "1395.6",
+    "-0.8"
+   ],
+   [
+    "ZPRV",
+    "Pruvelle Beauty",
+    "0.88",
+    "0.80",
+    "10.0",
+    "1863.0",
+    "1853.8",
+    "0.5"
+   ],
+   [
+    "ZQRL",
+    "Quorlane Apparel",
+    "0.89",
+    "0.90",
+    "-1.1",
+    "779.5",
+    "771.9",
+    "1.0"
+   ],
+   [
+    "ZTBC",
+    "Tibbercraft Home",
+    "0.72",
+    "0.72",
+    "0.0",
+    "1512.4",
+    "1519.5",
+    "-0.5"
+   ],
+   [
+    "ZYRW",
+    "Yarrowcleft Outdoor",
+    "1.19",
+    "1.19",
+    "0.0",
+    "1851.9",
+    "1863.1",
+    "-0.6"
+   ]
+  ],
+  "expected_columns": [
+   "ticker",
+   "issuer_name",
+   "eps_diluted",
+   "consensus_eps",
+   "eps_surprise_pct",
+   "revenue_musd",
+   "consensus_revenue_musd",
+   "revenue_surprise_pct"
+  ],
+  "match": true
+ },
+ {
+  "n": 10,
+  "question": "How many 2026Q3 issuer updates are in each review status?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `status`, COUNT(*) AS `issuer_updates`\nFROM `capm_research_copilot_catalog`.`research`.`v_update_status`\nWHERE `fiscal_quarter` = '2026Q3'\n  AND `status` IS NOT NULL\nGROUP BY `status`\nORDER BY `status`",
+  "genie_text": "There are **3** review statuses shown for **2026Q3** issuer updates:\n- **approved:** **4**\n- **in_review:** **1**\n- **new:** **10**\n\nThe largest group is **new**, with **10** updates, compared with **4 approved** and **1 in review**.",
+  "genie_columns": [
+   "status",
+   "issuer_updates"
+  ],
+  "genie_rows": [
+   [
+    "approved",
+    "4"
+   ],
+   [
+    "in_review",
+    "1"
+   ],
+   [
+    "new",
+    "10"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "approved",
+    "4"
+   ],
+   [
+    "in_review",
+    "1"
+   ],
+   [
+    "new",
+    "10"
+   ]
+  ],
+  "expected_columns": [
+   "status",
+   "updates"
+  ],
+  "match": true
+ },
+ {
+  "n": 11,
+  "question": "Which issuers that missed EPS consensus in 2026Q3 don't have an approved update yet?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `r`.`ticker`, `r`.`issuer_name`, `r`.`eps_surprise_pct`, `s`.`status`\nFROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results` AS `r`\nJOIN `capm_research_copilot_catalog`.`research`.`v_update_status` AS `s`\n  ON `r`.`ticker` = `s`.`ticker` AND `r`.`fiscal_quarter` = `s`.`fiscal_quarter`\nWHERE `r`.`fiscal_quarter` = '2026Q3'\n  AND `r`.`eps_surprise_pct` < -3\n  AND `s`.`status` <> 'approved'\nORDER BY `r`.`ticker`",
+  "genie_text": "In **2026Q3**, **ZFNW (Fenwarrow Bank)** missed EPS consensus with **eps_surprise_pct = -16.4%** and does **not** have an approved update; **status = in_review**. Based on the visible data, **1 issuer** meets these conditions.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "eps_surprise_pct",
+   "status"
+  ],
+  "genie_rows": [
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "-16.4",
+    "in_review"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "-16.4",
+    "in_review"
+   ]
+  ],
+  "expected_columns": [
+   "ticker",
+   "issuer_name",
+   "eps_surprise_pct",
+   "status"
+  ],
+  "match": true
+ },
+ {
+  "n": 12,
+  "question": "What is the median review time from draft ready to approval for 2026Q3 updates?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY `review_minutes`) AS `median_review_minutes`, count(*) AS `approved_updates` FROM `capm_research_copilot_catalog`.`research`.`v_update_status` WHERE `fiscal_quarter` = '2026Q3' AND `status` = 'approved' AND `review_minutes` IS NOT NULL",
+  "genie_text": "For **2026Q3** updates with **status = approved**, the **median review time** from draft ready to approval is **30.0 minutes** across **4 approved updates**. With **4 approved updates** included, **30.0 minutes** is the midpoint review time for the approved 2026Q3 set.",
+  "genie_columns": [
+   "median_review_minutes",
+   "approved_updates"
+  ],
+  "genie_rows": [
+   [
+    "30.0",
+    "4"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "30.0",
+    "4"
+   ]
+  ],
+  "expected_columns": [
+   "median_review_minutes",
+   "approved_updates"
+  ],
+  "match": true
+ },
+ {
+  "n": 13,
+  "question": "Which 2026Q3 updates are late?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `ticker`, `issuer_name`, `sector`, `fiscal_quarter`, `report_date`, `status`, `owner_role`, `draft_ready_at`, `approved_at`, `review_minutes`, `is_late` FROM `capm_research_copilot_catalog`.`research`.`v_update_status` WHERE `fiscal_quarter` = '2026Q3' AND `is_late` = true ORDER BY `report_date`, `ticker`",
+  "genie_text": "There are **no late updates** in **2026Q3** based on the visible data, as the result shows **0 updates** with **is_late = true**.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "sector",
+   "fiscal_quarter",
+   "report_date",
+   "status",
+   "owner_role",
+   "draft_ready_at",
+   "approved_at",
+   "review_minutes",
+   "is_late"
+  ],
+  "genie_rows": [],
+  "expected_rows": [],
+  "expected_columns": [
+   "ticker",
+   "issuer_name",
+   "status",
+   "draft_ready_at",
+   "approved_at"
+  ],
+  "match": true
+ },
+ {
+  "n": 14,
+  "question": "Which issuers are missing reported results for any of the last 8 quarters?",
+  "status": "COMPLETED",
+  "genie_sql": "WITH `q` AS (\n  SELECT DISTINCT `fiscal_quarter`\n  FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results`\n),\n`i` AS (\n  SELECT DISTINCT `ticker`, `issuer_name`\n  FROM `capm_research_copilot_catalog`.`research`.`gold_coverage_results`\n)\nSELECT\n  `i`.`ticker`,\n  `i`.`issuer_name`,\n  `q`.`fiscal_quarter` AS `missing_quarter`\nFROM `i`\nCROSS JOIN `q`\nLEFT JOIN `capm_research_copilot_catalog`.`research`.`gold_coverage_results` AS `r`\n  ON `r`.`ticker` = `i`.`ticker`\n AND `r`.`fiscal_quarter` = `q`.`fiscal_quarter`\nWHERE `r`.`ticker` IS NULL\nORDER BY `i`.`ticker`, `q`.`fiscal_quarter`",
+  "genie_text": "Would you prefer to see missing results only for the most recent 8 quarters instead of all quarters in the table?",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "missing_quarter"
+  ],
+  "genie_rows": [
+   [
+    "ZTSR",
+    "Tessaroy Systems",
+    "2026Q2"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "ZTSR",
+    "Tessaroy Systems",
+    "2026Q2"
+   ]
+  ],
+  "expected_columns": [
+   "ticker",
+   "issuer_name",
+   "missing_quarter"
+  ],
+  "match": true
+ },
+ {
+  "n": 15,
+  "question": "Which issuers' earnings calls were flagged cautious or negative in 2026Q3?",
+  "status": "COMPLETED",
+  "genie_sql": "SELECT `ticker`, `issuer_name`, `tone`, `status`, `report_date` FROM `capm_research_copilot_catalog`.`research`.`v_update_status` WHERE `fiscal_quarter` = '2026Q3' AND `tone` IN ('cautious', 'negative') AND `tone` IS NOT NULL AND `ticker` IS NOT NULL ORDER BY `tone`, `ticker`",
+  "genie_text": "In **2026Q3**, **4 issuers** had earnings calls flagged as **cautious** or **negative**.\n\n- **Fenwarrow Bank (ZFNW)** \u2014 **cautious**\n- **Pruvelle Beauty (ZPRV)** \u2014 **cautious**\n- **Quorlane Apparel (ZQRL)** \u2014 **cautious**\n- **Dravmont Semiconductor (ZDRV)** \u2014 **negative**\n\nMost flagged calls were **cautious** (**3 of 4**), with only **1 negative**.",
+  "genie_columns": [
+   "ticker",
+   "issuer_name",
+   "tone",
+   "status",
+   "report_date"
+  ],
+  "genie_rows": [
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "cautious",
+    "in_review",
+    "2026-10-29"
+   ],
+   [
+    "ZPRV",
+    "Pruvelle Beauty",
+    "cautious",
+    "approved",
+    "2026-10-29"
+   ],
+   [
+    "ZQRL",
+    "Quorlane Apparel",
+    "cautious",
+    "new",
+    "2026-11-06"
+   ],
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "negative",
+    "approved",
+    "2026-10-29"
+   ]
+  ],
+  "expected_rows": [
+   [
+    "ZDRV",
+    "Dravmont Semiconductor",
+    "negative"
+   ],
+   [
+    "ZFNW",
+    "Fenwarrow Bank",
+    "cautious"
+   ],
+   [
+    "ZPRV",
+    "Pruvelle Beauty",
+    "cautious"
+   ],
+   [
+    "ZQRL",
+    "Quorlane Apparel",
+    "cautious"
+   ]
+  ],
+  "expected_columns": [
+   "ticker",
+   "issuer_name",
+   "tone"
+  ],
+  "match": true
+ }
+]
