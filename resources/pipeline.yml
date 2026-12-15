@@ -1,0 +1,23 @@
+resources:
+  pipelines:
+    research_pipeline:
+      name: "[${bundle.target}] Research Copilot - pipeline"
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      continuous: false
+      photon: true
+      channel: CURRENT
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${var.schema}/${resources.volumes.raw_landing.name}
+      libraries:
+        - file:
+            path: ../src/pipeline/01_bronze.sql
+        - file:
+            path: ../src/pipeline/02_silver.sql
+        - file:
+            path: ../src/pipeline/03_reconciliation.sql
+        - file:
+            path: ../src/pipeline/04_gold.sql
+      tags:
+        project: capm-research-copilot

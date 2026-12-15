@@ -320,3 +320,18 @@ Every decision made during the build: the decision, the options considered, and 
   All selections are fixed lists or seeded, so the counts are stable.
 - **Alternatives:** the original 3 planted problems only (D-011).
 - **Why:** [REWRITE IN YOUR WORDS]
+
+## D-037 — Pipeline quality rules R1–R18
+- **Date:** 2026-12-15
+- **Decision:** All recommended actions.
+  - **FAIL:** R1 and R2 (coverage list), and R3 (unexpected columns in bronze).
+  - **DROP and quarantine:** R4 duplicates, R5 missing EPS, R6 and R9 ticker not in coverage, R7 bad date or revenue, R11 missing estimates, R12 unknown news ticker, R14 empty news, R15 bad transcript header.
+  - **WARN:** R8 missing guidance, R10 fewer than 5 estimates, R13 late news, R16 manifest count, R17 landed = loaded + quarantined, R18 transcript available.
+- **Alternatives:** per rule, drop, warn or fail. In particular, R16 FAIL would stop the demo on the planted manifest break.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-038 — Release 2026Q3 now to test the full path
+- **Date:** 2026-12-15
+- **Decision:** Option A. Release the held-back 2026Q3 and run the pipeline, so every planted finding is evidenced now. Before the live demo, reset with `generate_data mode=generate` plus a pipeline full refresh, approved at that time.
+- **Alternatives:** (B) keep 2026Q3 held back until the demo, which leaves the evidence incomplete.
+- **Why:** [REWRITE IN YOUR WORDS]

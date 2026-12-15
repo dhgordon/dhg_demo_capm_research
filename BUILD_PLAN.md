@@ -56,7 +56,7 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **In:** files in `raw_landing`. **Out:** `research.bronze_*`, `research.silver_*`, `research.quarantine_records`, `research.gold_earnings_surprise`.
 - **Features:** Lakeflow Spark Declarative Pipelines (SQL, serverless), Auto Loader (`read_files` streaming), expectations (`ON VIOLATION DROP ROW` for quarantine paths, warn-only expectations, `FAIL UPDATE` for schema or empty-file failures), and materialized views for gold.
 - **Verify:** after the run, count the rows in each table, and check that `quarantine_records` holds exactly the 4 unknown-ticker rows and the 1 missing-EPS row, and that silver financials has no duplicates (120 rows). Rerun the pipeline and confirm the counts don't change.
-- **Evidence:** `evidence/pipeline_run.md` (expectation metrics from the event log, plus the count queries).
+- **Evidence:** `evidence/03_pipeline_run.md` (expectation metrics from the event log, plus the count queries). **Built (D-037):** bronze streaming tables; silver, quarantine, reconciliation and gold as materialized views, so every rerun is fully idempotent.
 
 ### 2.2 Unity Catalog (governance)
 - **Story:** unpublished research can't reach sales, and every number in a draft traces back to a source file.
@@ -116,17 +116,19 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 
 | Layer | Table | Grain (one row per…) | One line |
 |---|---|---|---|
-| Bronze | `bronze_issuers` | issuer, per load | Raw coverage list plus `_source_file`, `_load_time` |
-| Bronze | `bronze_financials` | delivered row | Raw actuals, duplicates and missing EPS included |
-| Bronze | `bronze_consensus` | delivered row | Raw consensus estimates |
+| Bronze | `bronze_coverage` | issuer, per load | Raw coverage list plus `_source_file`, `_ingested_at` |
+| Bronze | `bronze_fundamentals` | delivered row | Raw actuals, duplicates and missing EPS included |
+| Bronze | `bronze_estimates` | delivered row | Raw consensus estimates |
 | Bronze | `bronze_transcripts` | file | Path, full text, `_load_time` |
 | Bronze | `bronze_news` | delivered item | Raw news, unknown tickers included |
-| Silver | `silver_issuers` | ticker | Clean coverage list |
-| Silver | `silver_financials` | ticker × quarter | Deduplicated, valid tickers and EPS only |
-| Silver | `silver_consensus` | ticker × quarter | Typed estimates |
+| Silver | `silver_coverage` | ticker | Clean coverage list |
+| Silver | `silver_fundamentals` | ticker × quarter | Deduplicated, valid tickers and EPS only |
+| Silver | `silver_estimates` | ticker × quarter | Typed estimates |
 | Silver | `silver_transcripts` | ticker × quarter | Parsed header (type, call date) plus body |
 | Silver | `silver_news` | news_id | Valid tickers only |
-| Silver | `quarantine_records` | rejected record | Source, key, reason, raw payload, load time |
+| Bronze | `bronze_manifests` | manifest file | Vendor control totals per feed and period |
+| Silver | `quarantine_records` | rejected record × rule | Feed, period, key, rule ID, reason, raw record, source file, load time |
+| Silver | `recon_manifest` | feed × period | Control count and amount vs landed, loaded and quarantined: RECONCILED or BREAK |
 | Gold | `gold_earnings_surprise` | ticker × quarter | Actuals vs consensus, surprises, guidance gap, rule score and reasons |
 | Gold | `gold_issuer_signals` | ticker × quarter | GenAI tone flag, evidence quote, reason |
 | Gold | `gold_update_drafts` | ticker × quarter | Sourced draft, model, prompt version, input IDs |
@@ -142,7 +144,7 @@ databricks.yml                 variables: catalog, schema, warehouse_id, text_mo
 resources/
   raw_landing.volume.yml       volume (exists)
   generate_data.job.yml        job 1: synthetic data, manual (exists)
-  research_pipeline.pipeline.yml   Lakeflow pipeline (SQL, serverless)
+  pipeline.yml                 Lakeflow pipeline research_pipeline (SQL, serverless; built)
   research_copilot_daily.job.yml   job 2: orchestration (§5)
   access_test.job.yml          job 3: run_as sp-research-reader (D-026)
   research_workbench.app.yml   Databricks App (Streamlit)
