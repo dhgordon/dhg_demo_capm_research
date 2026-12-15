@@ -9,6 +9,28 @@ resources:
       # STANDARD: batch refresh, no tight deadline.
       performance_target: STANDARD
       max_concurrent_runs: 1
+      parameters:
+        - name: quarter
+          default: "latest"
+        - name: prompt_version
+          default: "v1"
+        - name: eval_label
+          default: ""
+      environments:
+        - environment_key: ai
+          spec:
+            environment_version: "4"
+        - environment_key: serve
+          spec:
+            environment_version: "4"
+            dependencies:
+              - psycopg[binary]==3.3.10
+              - databricks-sdk==0.176.0
+        - environment_key: eval
+          spec:
+            environment_version: "4"
+            dependencies:
+              - mlflow[databricks]==3.18.1
       trigger:
         # D-032: start when new vendor files land. Paused until the orchestration step.
         pause_status: PAUSED
@@ -32,3 +54,33 @@ resources:
             warehouse_id: ${var.warehouse_id}
             file:
               path: ../src/governance/grants_and_tags.sql
+        - task_key: ai_signals_and_drafts
+          depends_on:
+            - task_key: refresh_pipeline
+          environment_key: ai
+          spark_python_task:
+            python_file: ../src/ai/ai_signals_and_drafts.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--model", "${var.draft_model}", "--quarter", "{{job.parameters.quarter}}"]
+        - task_key: evaluate_drafts
+          depends_on:
+            - task_key: ai_signals_and_drafts
+          environment_key: eval
+          spark_python_task:
+            python_file: ../src/ai/evaluate_drafts.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}", "--quarter", "{{job.parameters.quarter}}",
+                         "--prompt_version", "{{job.parameters.prompt_version}}", "--judge_model", "${var.judge_model}",
+                         "--label", "{{job.parameters.eval_label}}"]
+        - task_key: sync_lakebase
+          depends_on:
+            - task_key: ai_signals_and_drafts
+          environment_key: serve
+          spark_python_task:
+            python_file: ../src/serve/sync_lakebase.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${var.schema}"]
+        - task_key: publish_status_view
+          depends_on:
+            - task_key: sync_lakebase
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/serve/update_status_view.sql
