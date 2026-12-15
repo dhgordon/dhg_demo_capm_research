@@ -50,3 +50,12 @@ Every decision made during the build: the decision, the options considered, and 
   - (B) New sector coverage. A strong headcount message, but it measures initiation time rather than update time.
   - (C) Morning research brief. Fits the metric weakly and spreads thinly across issuers.
 - **Why:** [YOUR WORDS]
+
+## D-006 — Personas
+
+- **Date:** 2026-12-15
+- **Decision:** Two personas: the equity research analyst (primary user) and the Head of Capital Markets Research (sponsor). The supervisor/compliance reviewer persona is dropped. Approvals are still recorded, but no separate reviewer role is shown in the demo.
+- **Options considered:**
+  - (a) Three personas, including a supervisor or compliance reviewer. A stronger audit-trail story, but more to build and present.
+  - (b) Two personas, without the supervisor. A simpler demo.
+- **Why:** [YOUR WORDS]

@@ -20,16 +20,15 @@ Research preparation can take multiple days and needs more headcount as issuer a
 
 [YOUR WORDS]
 
-When an issuer reports, the platform brings in the new results, call transcript, news and consensus estimates. It flags what changed against expectations and drafts the issuer update, with a source for every claim. The analyst reviews, edits and approves the draft instead of building it from scratch. The approval is recorded, so supervisors can see who approved what and when.
+When an issuer reports, the platform brings in the new results, call transcript, news and consensus estimates. It flags what changed against expectations and drafts the issuer update, with a source for every claim. The analyst reviews, edits and approves the draft instead of building it from scratch. Each approval is recorded (who approved, when, and from which sources), so every published update can be traced.
 
-## 3. Personas — PROPOSED, not yet confirmed
+## 3. Personas — decided (D-006)
 
 All personas are fictional roles. No real people or firms appear.
 
 | Persona | Role in the journey | What they need |
 |---|---|---|
 | **Equity research analyst** (primary user) | Covers 15–20 issuers. Reviews, edits and approves the AI-drafted update. | A ranked queue of issuers that need attention, a sourced draft, and fast edit and approve. |
-| **Research supervisor / compliance reviewer** | Signs off notes before publication. | An audit trail of the draft, the edits, the approver and the sources. |
 | **Head of Capital Markets Research** (sponsor) | Asks portfolio-level questions across the coverage universe. | Answers in plain language from Genie, and evidence of time saved. |
 
 ## 4. End-to-end journey (business view)
@@ -59,8 +58,7 @@ Each stage uses the output of the one before it. Technical choices are decided l
 
 ## 7. Open decisions
 
-1. Confirm or change the personas in section 3.
-2. Whether to add a short "add a new sector" closing scene (framing B) to show the headcount message.
-3. The fictional firm and issuer names. They must be checked so they don't match real companies.
-4. Which data issues to plant (for example an earnings miss or a guidance cut).
-5. The baseline and target numbers in section 5.
+1. Whether to add a short "add a new sector" closing scene (framing B) to show the headcount message.
+2. The fictional firm and issuer names. They must be checked so they don't match real companies.
+3. Which data issues to plant (for example an earnings miss or a guidance cut).
+4. The baseline and target numbers in section 5.
