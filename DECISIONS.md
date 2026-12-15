@@ -1,0 +1,42 @@
+# Decisions
+
+Every decision made during the build: the decision, the options considered, and why.
+
+> [YOUR WORDS] Claude drafted these entries from our conversation. Rewrite the "Why" in your own words.
+
+---
+
+## D-001 — Rules for working with the AI: FEBAR_CONTEXT.md
+
+- **Date:** 2026-12-15
+- **Decision:** Adopt FEBAR_CONTEXT.md as the rules every AI session must follow. CLAUDE.md points to it.
+- **Options considered:** (a) a single context file plus a pointer file; (b) instructions repeated in each prompt.
+- **Why:** [YOUR WORDS]
+
+## D-002 — Where the code is hosted
+
+- **Date:** 2026-12-15
+- **Decision:** A public repository on a personal GitHub account.
+- **Options considered:**
+  - (a) A private repository on the enterprise-managed account. Allowed, but only works if it's connected through the submission form.
+  - (b) An internal repository in a company organization. Blocked: the account doesn't have permission to create repositories there.
+  - (c) A public repository on a personal account.
+- **Why:** [YOUR WORDS]
+
+## D-003 — Workspace, CLI profile and Unity Catalog location
+
+- **Date:** 2026-12-15
+- **Decision:** Use the dedicated serverless demo workspace through its existing local CLI profile. The profile name is kept out of the repo. Everything goes in `capm_research_copilot_catalog.research`.
+- **Options considered:**
+  - (a) Use the existing CLI profile for the demo workspace.
+  - (b) Create a new profile with a shorter name.
+- **Why:** [YOUR WORDS]
+
+## D-004 — Commit author identity and who makes the commits
+
+- **Date:** 2026-12-15
+- **Decision:** Commits are authored as the personal GitHub account with its private noreply email. The builder runs `git commit` and `git push` personally. The AI tool stages the changes and proposes the commit message.
+- **Options considered:**
+  - (a) Personal account with the noreply email, or (b) the work email, which would be public.
+  - (c) The AI tool commits, which adds a co-author trailer that names an internal tool; (d) the builder commits; (e) commit locally only and wait before pushing.
+- **Why:** [YOUR WORDS]
