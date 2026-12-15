@@ -17,9 +17,18 @@ variables:
   warehouse_id:
     description: Serverless SQL warehouse used for SQL tasks, Genie and the app
     default: 78d6465319bb3ca3
+  reader_sp_app_id:
+    description: Application ID of the non-admin service principal sp-research-reader (D-026). Set in the uncommitted .databricks/bundle/dev/variable-overrides.json, not in the repo.
   text_model:
     description: Foundation Model endpoint that writes the synthetic transcripts and news (D-015)
     default: databricks-claude-opus-5-5
+
+# The bundle root folder is shared read-only with the access-test principal so its job can read the test script.
+permissions:
+  - level: CAN_MANAGE
+    user_name: ${workspace.current_user.userName}
+  - level: CAN_VIEW
+    service_principal_name: ${var.reader_sp_app_id}
 
 targets:
   dev:

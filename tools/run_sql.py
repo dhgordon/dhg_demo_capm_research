@@ -22,7 +22,10 @@ if out.returncode:
 d = json.loads(out.stdout)
 if d["status"]["state"] != "SUCCEEDED":
     sys.exit(json.dumps(d["status"]))
-cols = [c["name"] for c in d["manifest"]["schema"]["columns"]]
+cols = [c["name"] for c in d.get("manifest", {}).get("schema", {}).get("columns", [])]
+if not cols:
+    print("OK (statement returned no rows)")
+    sys.exit(0)
 rows = d.get("result", {}).get("data_array", []) or []
 print("| " + " | ".join(cols) + " |")
 print("|" + "---|" * len(cols))

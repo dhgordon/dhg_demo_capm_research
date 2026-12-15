@@ -19,5 +19,7 @@ resources:
             path: ../src/pipeline/03_reconciliation.sql
         - file:
             path: ../src/pipeline/04_gold.sql
+        - file:
+            path: ../src/pipeline/05_consumption.sql
       tags:
         project: capm-research-copilot

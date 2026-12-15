@@ -335,3 +335,12 @@ Every decision made during the build: the decision, the options considered, and 
 - **Decision:** Option A. Release the held-back 2026Q3 and run the pipeline, so every planted finding is evidenced now. Before the live demo, reset with `generate_data mode=generate` plus a pipeline full refresh, approved at that time.
 - **Alternatives:** (B) keep 2026Q3 held back until the demo, which leaves the evidence incomplete.
 - **Why:** [REWRITE IN YOUR WORDS]
+
+## D-039 — Governance personas and rules (revises D-025)
+- **Date:** 2026-12-15
+- **Decision:**
+  - **Personas:** P1 Head of Capital Markets Research (all sectors, unpublished fields visible); P2 Sector analyst (own sector only, unpublished visible); P3 Sales reader (all sectors, unpublished masked); P4 Platform admin and pipeline owner (reads the source gold tables).
+  - **Rules:** a sector row filter, plus masks on the unpublished fields (`rule_score`, `score_reasons`, and later the drafts). They sit on the people-facing copy `gold_coverage_results`, never on tables the pipeline or AI read.
+  - **Entitlements are stored as data** in `research.entitlements`, instead of the two groups planned in D-025, because account-level groups need account admin rights.
+- **Alternatives:** the D-025 groups; dynamic views; policies directly on `gold_earnings_surprise`, which would make AI results depend on who ran the job.
+- **Why:** [REWRITE IN YOUR WORDS]

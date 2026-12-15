@@ -58,7 +58,9 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **Verify:** after the run, count the rows in each table, and check that `quarantine_records` holds exactly the 4 unknown-ticker rows and the 1 missing-EPS row, and that silver financials has no duplicates (120 rows). Rerun the pipeline and confirm the counts don't change.
 - **Evidence:** `evidence/03_pipeline_run.md` (expectation metrics from the event log, plus the count queries). **Built (D-037):** bronze streaming tables; silver, quarantine, reconciliation and gold as materialized views, so every rerun is fully idempotent.
 
-### 2.2 Unity Catalog (governance)
+### 2.2 Unity Catalog (governance) — built (D-039), evidence/06_governance.md
+> **As built:** entitlements table plus policy functions (governance.sql, run before the pipeline). The people-facing MV `gold_coverage_results` carries the sector row filter and masks. Tags follow the workspace tag policy. Groups were replaced by entitlement rows. The access test ran as `sp-research-reader` in four phases. The text below is the original plan.
+
 - **Story:** unpublished research can't reach sales, and every number in a draft traces back to a source file.
 - **In and out:** grants and policies on the tables above; groups `research_analysts` and `research_readers`; service principal `sp-research-reader`.
 - **Features:**
@@ -132,6 +134,8 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 | Gold | `gold_earnings_surprise` | ticker × quarter | Actuals vs consensus, surprises, guidance gap, rule score and reasons |
 | Gold | `gold_issuer_signals` | ticker × quarter | GenAI tone flag, evidence quote, reason |
 | Gold | `gold_update_drafts` | ticker × quarter | Sourced draft, model, prompt version, input IDs |
+| Gold | `gold_coverage_results` | ticker × quarter | People-facing results, with sector row filter and masks on unpublished fields (D-039) |
+| Gov | `entitlements` | principal | Persona, allowed sector, can see unpublished (access as data) |
 | Gold | `gold_coverage_queue` | ticker (latest quarter) | Ranked morning queue (a view) |
 | Gold | `v_update_status` | ticker × quarter | View over the Lakebase review state, for Genie |
 | Ops | `eval_results` | evaluation run × measure | M1–M7 results |
@@ -165,8 +169,9 @@ tools/        evidence collectors (read run outputs, write evidence/*.md with re
 
 | Order | Task | Type | Depends on |
 |---|---|---|---|
-| 1 | `refresh_pipeline` | pipeline_task (research_pipeline) | — |
-| 2 | `apply_governance` | sql_task (grants, row filter, tags; idempotent) | 1 |
+| 1 | `apply_policies` | sql_task: governance.sql (entitlements table, policy functions) | — |
+| 2 | `refresh_pipeline` | pipeline_task (research_pipeline, including the governed consumption MV) | 1 |
+| 2b | `apply_tags` | sql_task: grants_and_tags.sql | 2 |
 | 3 | `ai_signals_and_drafts` | sql_task (ai_query + MERGE) | 1 |
 | 4 | `evaluate_drafts` | python task (MLflow) | 3 |
 | 5 | `sync_lakebase` | python task (trigger synced tables, create workflow tables if missing) | 3 |

@@ -1,0 +1,34 @@
+resources:
+  jobs:
+    research_copilot_daily:
+      name: "[${bundle.target}] Research Copilot - daily"
+      description: Policies, pipeline refresh, then tags (D-039). AI, evaluation and Lakebase tasks are added in later stages (BUILD_PLAN.md §5).
+      tags:
+        project: capm-research-copilot
+        aidevkit_project: ai-dev-kit
+      # STANDARD: batch refresh, no tight deadline.
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      trigger:
+        # D-032: start when new vendor files land. Paused until the orchestration step.
+        pause_status: PAUSED
+        file_arrival:
+          url: /Volumes/${var.catalog}/${var.schema}/${resources.volumes.raw_landing.name}/
+      tasks:
+        - task_key: apply_policies
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/governance/governance.sql
+        - task_key: refresh_pipeline
+          depends_on:
+            - task_key: apply_policies
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.research_pipeline.id}
+        - task_key: apply_tags
+          depends_on:
+            - task_key: refresh_pipeline
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/governance/grants_and_tags.sql
