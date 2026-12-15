@@ -1,0 +1,27 @@
+# Declarative Automation Bundle for the Research Copilot FE Bar build.
+# The workspace host is intentionally NOT set here (D-018): pass your CLI profile with
+#   databricks bundle <command> -t dev --profile <your-profile>
+bundle:
+  name: capm-research-copilot
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for every object in this build
+    default: capm_research_copilot_catalog
+  schema:
+    description: Schema for every object in this build
+    default: research
+  warehouse_id:
+    description: Serverless SQL warehouse used for SQL tasks, Genie and the app
+    default: 78d6465319bb3ca3
+  text_model:
+    description: Foundation Model endpoint that writes the synthetic transcripts and news (D-015)
+    default: databricks-claude-opus-5-5
+
+targets:
+  dev:
+    # No `mode: development`: it would prefix UC object names with the user's name.
+    default: true

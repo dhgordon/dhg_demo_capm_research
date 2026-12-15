@@ -171,3 +171,13 @@ Every decision made during the build: the decision, the options considered, and 
   - (A) 8 quarters, 2024Q4–2026Q3.
   - (B) 4 quarters, 2025Q4–2026Q3, which halves the counts.
 - **Why:** [YOUR WORDS]
+
+## D-018 — Bundle skeleton and workspace host
+
+- **Date:** 2026-12-15
+- **Decision:** Approved the skeleton: `databricks.yml` with the variables catalog, schema, warehouse_id and text_model, and one `dev` target, plus the `raw_landing` volume. The workspace host is kept out of the repo and supplied through the CLI profile.
+- **Options considered:**
+  - (a) Commit the workspace URL in `databricks.yml`.
+  - (b) Keep the host out of the repo.
+- **Why:** [YOUR WORDS]
+- **Evidence:** evidence/bundle_deploy.md

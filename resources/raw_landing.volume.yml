@@ -1,0 +1,8 @@
+resources:
+  volumes:
+    raw_landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${var.schema}
+      name: raw_landing
+      volume_type: MANAGED
+      comment: Raw synthetic files (issuers, financials, consensus, transcripts, news). Synthetic data only.
