@@ -6,7 +6,7 @@
 
 - **Research firm:** Hollinvarre Capital Research (synthetic)
 - **Coverage universe:** 15 issuers in 3 sectors of 5 (D-009, D-010)
-- **History:** 8 quarters, Q4 2025 through Q3 2026, in calendar quarters
+- **History:** 8 quarters, Q4 2024 through Q3 2026 (2024Q4–2026Q3), in calendar quarters
 - **Quarter the demo opens on:** Q3 2026, which has just been reported
 
 | Sector | Issuer (synthetic) | Ticker |
@@ -57,6 +57,84 @@ These checks must pass, and their output is committed as text evidence:
 4. Q1: exactly 2 duplicated Q3 2026 rows. Q2: exactly 1 missing EPS value (ZTSR, Q2 2026). Q3: exactly 4 news rows with ticker `ZXQV`.
 5. No real company names, tickers or people's names appear anywhere in the data.
 
-## 5. Datasets — TO BE DESIGNED
+## 5. Dataset schemas — approved (D-016)
 
-The file list, columns and formats (financials, consensus, prices, transcripts, news) are designed in BUILD_PLAN.md.
+General rules:
+- Money is in millions of US dollars (`_musd`). Percentages are numbers (12.5 means 12.5%).
+- Quarters use the form `2026Q3`. Dates are ISO 8601.
+- No people's names anywhere. Transcript speakers are identified by role only (for example "Chief Executive Officer", "Analyst").
+- Sector-specific columns are empty for issuers in other sectors.
+
+### issuers/issuers.csv — 15 rows
+
+| Column | Type | Notes |
+|---|---|---|
+| ticker | string | Z ticker from §1 (key) |
+| issuer_name | string | For example "Dravmont Semiconductor" |
+| sector | string | `Semiconductors`, `Regional banks` or `Specialty retail` |
+| is_synthetic | boolean | Always `true`. The app shows "(synthetic)" |
+| coverage_start_date | date | When the research firm began covering the issuer |
+
+### financials/financials.csv — 120 rows plus 2 planted duplicates
+
+| Column | Type | Notes |
+|---|---|---|
+| ticker | string | |
+| fiscal_quarter | string | `2024Q4` … `2026Q3` |
+| report_date | date | Q3 2026 reports fall between 2026-10-20 and 2026-11-10 |
+| revenue_musd | decimal | |
+| eps_diluted | decimal | Planted Q2: empty for ZTSR in 2026Q2 |
+| gross_margin_pct | decimal | Semis and retail only |
+| provision_credit_losses_musd | decimal | Banks only |
+| net_charge_off_ratio_pct | decimal | Banks only |
+| comparable_sales_growth_pct | decimal | Retail only |
+| inventory_yoy_pct | decimal | Retail only |
+| next_q_revenue_guidance_musd | decimal | The company's guidance for the next quarter |
+
+### consensus/consensus.csv — 120 rows
+
+| Column | Type | Notes |
+|---|---|---|
+| ticker | string | |
+| fiscal_quarter | string | |
+| consensus_eps | decimal | |
+| consensus_revenue_musd | decimal | |
+| consensus_next_q_revenue_musd | decimal | Compared with company guidance (S1) |
+| estimate_count | integer | Number of contributing estimates (synthetic) |
+| as_of_date | date | The day before report_date |
+
+### transcripts/{ticker}_{fiscal_quarter}.txt — 120 files: 30 full and 90 summaries
+
+- **Full transcripts** (`TYPE: full`): the latest 2 quarters (2026Q2, 2026Q3) for all 15 issuers. Fixed header, then prepared remarks and Q&A.
+- **Summaries** (`TYPE: summary`): the 6 older quarters (2024Q4–2026Q1). Fixed header, then one `== SUMMARY ==` section of 1–2 paragraphs.
+
+Full transcript layout:
+
+```
+TICKER: ZDRV
+ISSUER: Dravmont Semiconductor (synthetic)
+QUARTER: 2026Q3
+CALL_DATE: 2026-10-28
+TYPE: full
+
+== PREPARED REMARKS ==
+Chief Executive Officer: ...
+Chief Financial Officer: ...
+
+== Q&A ==
+Analyst: ...
+Chief Financial Officer: ...
+```
+
+### news/news.jsonl — about 300 items plus 4 planted `ZXQV` items
+
+One JSON object per line:
+
+| Field | Type | Notes |
+|---|---|---|
+| news_id | string | For example `N-000123` |
+| ticker | string | Planted Q3: 4 items tagged `ZXQV` |
+| published_at | timestamp | Within the 8-quarter window |
+| headline | string | |
+| body | string | 2–4 sentences |
+| source | string | Always "Synthetic Newswire" |

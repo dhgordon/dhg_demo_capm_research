@@ -112,7 +112,7 @@ Every decision made during the build: the decision, the options considered, and 
 ## D-012 — Exact planted signals and data problems
 
 - **Date:** 2026-12-15
-- **Decision:** Approved the proposal as it is. The data covers 8 quarters (Q4 2025–Q3 2026), and the demo opens on Q3 2026.
+- **Decision:** Approved the proposal as it is. The data covers 8 quarters (Q4 2024–Q3 2026; the range was corrected from a mislabeled "Q4 2025–Q3 2026", see D-017), and the demo opens on Q3 2026.
   - Story signals: S1 Dravmont (EPS miss and guidance cut), S2 Fenwarrow (jump in credit losses), S3 Pruvelle (beat with a cautious call).
   - Data problems: Q1 duplicates, Q2 missing EPS for ZTSR in Q2 2026, Q3 4 news rows tagged ZXQV.
   - Exact values are in src/data/SPEC.md.
@@ -130,4 +130,44 @@ Every decision made during the build: the decision, the options considered, and 
   - (A) Core 4, with actuals and consensus in one file.
   - (B) Core 5, with consensus separate.
   - (C) Core 5 plus daily prices.
+- **Why:** [YOUR WORDS]
+
+## D-014 — B2: How the synthetic data is generated
+
+- **Date:** 2026-12-15
+- **Decision:** Option B. Seeded Python generates the numbers. A Foundation Model writes the transcripts and news from prompts containing the exact planted facts. It runs as a serverless workspace job and ends with acceptance checks and a JSON summary.
+- **Options considered:**
+  - (A) Fully templated text, as a workspace job.
+  - (B) Seeded numbers plus LLM-written text, as a workspace job.
+  - (C) Generate locally and upload.
+- **Why:** [YOUR WORDS]
+
+## D-015 — B2b: Model for the synthetic text
+
+- **Date:** 2026-12-15
+- **Decision:** `databricks-claude-opus-5-5` writes the synthetic transcripts and news.
+- **Options considered:**
+  - (A) A large model, `databricks-claude-opus-5-5`.
+  - (B) A small, fast model, `databricks-gpt-5-4-mini`.
+  - (C) A model from a different family than the drafting model, decided in B5.
+- **Why:** [YOUR WORDS]
+
+## D-016 — Dataset schemas
+
+- **Date:** 2026-12-15
+- **Decision:** Approved the schemas in src/data/SPEC.md §5 with two changes:
+  - News uses JSON Lines (`news.jsonl`).
+  - Full transcripts are written only for the latest 2 quarters (2026Q2, 2026Q3), 30 files. The 6 older quarters get short summary files instead.
+- **Options considered:**
+  - (1) Approve as proposed, with full transcripts for all 8 quarters.
+  - (2) Approve with changes.
+- **Why:** [YOUR WORDS]
+
+## D-017 — Quarter range correction
+
+- **Date:** 2026-12-15
+- **Decision:** Keep 8 quarters and correct the range to 2024Q4–2026Q3. All counts stay the same: 120 financials and consensus rows, and 30 full transcripts plus 90 summaries.
+- **Options considered:**
+  - (A) 8 quarters, 2024Q4–2026Q3.
+  - (B) 4 quarters, 2025Q4–2026Q3, which halves the counts.
 - **Why:** [YOUR WORDS]
