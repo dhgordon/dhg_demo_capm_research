@@ -1,0 +1,66 @@
+# Evaluation Protocol
+
+- **Written:** 2026-12-15, before any AI output was produced or evaluated (D-030).
+- **Rule:** this file is not rewritten. Any change is a dated note appended in the "Change log" at the end, and earlier results stay in `evidence/`.
+
+## 1. What we claim, and what we don't
+
+| Claim we test | Measured? |
+|---|---|
+| C1. The morning queue puts the issuers that need attention first | Yes |
+| C2. The AI reads call tone, not just numbers | Yes |
+| C3. Drafts are accurate and every claim is sourced | Yes |
+| C4. Time from data landing to "draft ready" | Yes, from job and pipeline timestamps |
+| Analyst hours saved per update | **No.** This stays an [ASSUMPTION] in USE_CASE.md §6. A synthetic demo can't measure human effort |
+
+## 2. Baselines (simple methods to beat)
+
+| Claim | Baseline |
+|---|---|
+| C1 ranking | **Calendar order:** issuers ranked by report time, earliest first (how analysts work today) |
+| C2 tone | **Numbers only:** EPS beat means "positive", EPS miss means "negative", in line means "neutral". No transcript reading |
+| C3 drafts | **Numbers-only template:** a fixed paragraph filled with actuals versus consensus, with no themes, quotes or risks. Used only to check that GenAI adds content (themes, quotes) without losing accuracy |
+
+## 3. Held-out data
+
+- **Tuning set:** prompts may be tuned **only** on the 2026Q2 transcripts and news (the quarter before the demo quarter).
+- **Evaluation set:** the 15 issuers' **2026Q3** outputs, produced **once** with the frozen prompts and model. Prompt version and model name are recorded with every output.
+- If prompts are changed after the first 2026Q3 evaluation, that's a new version. Both results are kept and the change is logged below.
+
+## 4. Timing rule (no look-ahead)
+
+Every method, baseline or AI, uses only what was known at **decision time: 07:00 the morning after the report date**. That means:
+- consensus as of `as_of_date` (the weekday before the report);
+- reported financials and the transcript for that report;
+- news with `published_at` before decision time.
+
+Nothing dated after decision time is used. The drafting prompt is built from these inputs only, and the input row IDs are stored with each draft so this can be checked.
+
+## 5. Measures and pass marks
+
+| # | Measure | Pass mark |
+|---|---|---|
+| M1 | Rank of ZDRV, ZFNW and ZPRV in the 2026-10-30 morning queue | All three in the top 3, **and** better than the calendar baseline's ranks |
+| M2 | Tone flag for ZPRV (EPS beat, cautious call) | Flagged "cautious" or "negative". The baseline says "positive" |
+| M3 | Tone flags for the 12 in-line issuers | At most 1 of 12 flagged "negative" |
+| M4 | Numeric accuracy: every number in a draft compared with gold | 100% for the 3 planted drafts, at least 98% across all 15 |
+| M5 | Sourcing: every claim sentence carries a source reference that resolves to a real row or transcript passage | 100% |
+| M6 | MLflow judge: groundedness (and relevance) | Average groundedness at least 0.9, with no draft below 0.7 |
+| M7 | Time from the last raw file landing to all Q3 drafts ready | Reported, with no pass mark (it's descriptive) |
+
+## 6. What result means no claim
+
+- **M1 fails:** no claim that the queue improves triage.
+- **M2 fails:** no claim that the AI reads tone. The demo still works but says only "it summarizes".
+- **M4 or M5 fails on any planted draft:** no "accurate, sourced draft" claim. Fix the prompt, version it, and rerun the evaluation, with the failure kept in `evidence/`.
+- **M6 fails:** report the scores as they are, and claim no groundedness.
+- **Hours saved:** never claimed as measured.
+
+## 7. Where results go
+
+- `evidence/eval_results.md`: the M1–M7 table, with the model, prompt version, run ID and date.
+- Each evaluation run appends a new dated section. Earlier sections are never edited.
+
+## Change log
+
+- 2026-12-15: protocol written (D-030). No results yet.

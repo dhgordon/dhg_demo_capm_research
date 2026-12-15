@@ -208,3 +208,82 @@ Every decision made during the build: the decision, the options considered, and 
   - (a) Fix the dates and regenerate.
   - (b) Keep the generated dates, which leaves 4 weekend reports and the three planted issuers on different days.
 - **Why:** [YOUR WORDS]
+
+---
+
+# Build design decisions (2026-12-15) — the builder chose "all recommended"
+
+## D-022 — Ingestion
+- **Decision:** Raw files in the UC volume `raw_landing`, read with Auto Loader in a Lakeflow pipeline.
+- **Alternatives:** Another source, such as Lakeflow Connect from a database.
+- **Why:** [REWRITE IN YOUR WORDS] It matches the data already generated (D-013) and fits the FE Bar time budget.
+
+## D-023 — One source per dataset
+- **Decision:** One source per dataset, as generated.
+- **Alternatives:** Add a second source (an internal coverage list with its own issuer ID, mapped to the vendor ticker).
+- **Why:** [REWRITE IN YOUR WORDS] It keeps the build within 4–8 hours. The second source is a possible extension.
+
+## D-024 — Data-quality actions
+- **Decision:**
+  - **Drop and count:** exact duplicates.
+  - **Quarantine:** missing EPS, and tickers not in the coverage list. Rows go to `quarantine_records` and are kept out of silver.
+  - **Warn:** consensus with fewer than 5 estimates, or a reporting issuer with no transcript.
+  - **Fail the update:** a schema mismatch, or an empty issuers file.
+- **Alternatives:** Warn only, with a quality-flag column and filtering in gold.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-025 — Governance personas
+- **Decision:**
+  - `research_analysts` see all tables, including unapproved drafts.
+  - `research_readers` (sales) see gold financials and only *approved* updates, through a row filter.
+- **Alternatives:** One analyst group with table-level grants only.
+- **Why:** [REWRITE IN YOUR WORDS] Unpublished research must not reach sales before publication.
+
+## D-026 — Identity for the access test
+- **Decision:** A service principal, `sp-research-reader`, in `research_readers`. The test is a job with `run_as` set to that service principal, running queries that must succeed or be denied.
+- **Alternatives:** A second human test user.
+- **Why:** [REWRITE IN YOUR WORDS] There is no second user in the workspace, no tokens are handled locally, and no person's name appears in the evidence.
+
+## D-027 — Lakebase pattern
+- **Decision:** A hybrid.
+  - Synced tables from gold (queue, drafts) for reads.
+  - App-owned Postgres tables for reviews, edits, approvals and timestamps.
+  - The workflow tables are exposed to Unity Catalog so Genie can report timeliness.
+- **Alternatives:** A job task that upserts drafts into Lakebase and preserves human edits.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-028 — The intelligent step
+- **Decision:** An explainable rule score plus `ai_query` for tone flags and sourced drafts. No trained model. This confirms D-019.
+- **Alternatives:** A trained model as well.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-029 — Evaluating the AI output
+- **Decision:**
+  - Automatic checks: every number matches gold, the planted signals are mentioned, and every claim has a source.
+  - MLflow GenAI judges for groundedness and relevance, on all 15 Q3 drafts.
+- **Alternatives:** A human review rubric only.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-030 — Evaluation protocol
+- **Decision:** EVAL_PROTOCOL.md (2026-12-15), with baselines, held-out data, measures, a timing rule and no-claim conditions, written before any results exist.
+- **Alternatives:** A lighter protocol with automatic checks only and no baseline.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-031 — App framework and screens
+- **Decision:** Python Streamlit as a Databricks App, with 4 screens: the morning queue, the issuer page (draft, sources, edit, approve), Ask Genie, and coverage status.
+- **Alternatives:** Node/React (AppKit), or FastAPI with React.
+- **Why:** [REWRITE IN YOUR WORDS] It fits the 4–8 hour budget.
+
+## D-032 — Trigger
+- **Decision:** A file-arrival trigger on `raw_landing`, with manual runs for the demo.
+- **Alternatives:** A nightly schedule at 05:00.
+- **Why:** [REWRITE IN YOUR WORDS] It matches "data lands, and drafts are ready by 7 a.m."
+
+## D-033 — Build plan approved, with the recommendations on the open points
+- **Date:** 2026-12-15
+- **Decision:** BUILD_PLAN.md approved, with:
+  - (1) A registered Lakebase catalog plus the view `research.v_update_status`. This is a documented exception to "everything in `capm_research_copilot_catalog.research`": only the Lakebase review tables live in that separate catalog.
+  - (2) A drafting model from a different provider family than the synthetic-text model, tested before use.
+  - (3) Three jobs, with the access test as its own job because it runs as the service principal.
+- **Alternatives:** (1) a sync task copying review rows into `research.update_status`; (2) the same model as the text generator; (3) folding the access test into another job.
+- **Why:** [REWRITE IN YOUR WORDS]
