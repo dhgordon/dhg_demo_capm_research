@@ -19,6 +19,12 @@ variables:
     default: 78d6465319bb3ca3
   reader_sp_app_id:
     description: Application ID of the non-admin service principal sp-research-reader (D-026). Set in the uncommitted .databricks/bundle/dev/variable-overrides.json, not in the repo.
+  draft_model:
+    description: Foundation Model endpoint for tone flags and drafts (D-040). GPT family, a different family from text_model.
+    default: databricks-gpt-5-4
+  judge_model:
+    description: Judge model for MLflow evaluation (D-040). A different family from draft_model.
+    default: databricks-claude-opus-5-5
   text_model:
     description: Foundation Model endpoint that writes the synthetic transcripts and news (D-015)
     default: databricks-claude-opus-5-5

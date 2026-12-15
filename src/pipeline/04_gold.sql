@@ -32,11 +32,27 @@ WITH base AS (
          round(comparable_sales_growth_pct - prev_comparable_sales_pct, 1) AS comparable_sales_change_pts
   FROM base
 )
+, points AS (
+  -- Explainable score: named components with points, stored on every row (D-019, D-028).
+  SELECT *,
+         round(abs(coalesce(eps_surprise_pct, 0)), 1)                       AS pts_eps_surprise,
+         round(abs(coalesce(revenue_surprise_pct, 0)), 1)                   AS pts_revenue_surprise,
+         round(abs(coalesce(guidance_gap_pct, 0)), 1)                       AS pts_guidance_gap,
+         CASE WHEN gross_margin_change_bps <= -150 THEN 5.0 ELSE 0.0 END     AS pts_margin_drop,
+         CASE WHEN provision_change_pct >= 50 THEN 10.0 ELSE 0.0 END         AS pts_credit_provisions,
+         CASE WHEN inventory_yoy_pct >= 15 THEN 5.0 ELSE 0.0 END             AS pts_inventory_build
+  FROM metrics
+)
 SELECT *,
-       round(abs(coalesce(eps_surprise_pct, 0)) + abs(coalesce(revenue_surprise_pct, 0)) + abs(coalesce(guidance_gap_pct, 0))
-             + CASE WHEN gross_margin_change_bps <= -150 THEN 5 ELSE 0 END
-             + CASE WHEN provision_change_pct >= 50 THEN 10 ELSE 0 END
-             + CASE WHEN inventory_yoy_pct >= 15 THEN 5 ELSE 0 END, 1) AS rule_score,
+       round(pts_eps_surprise + pts_revenue_surprise + pts_guidance_gap + pts_margin_drop
+             + pts_credit_provisions + pts_inventory_build, 1) AS rule_score,
+       filter(array(
+         CASE WHEN pts_eps_surprise >= 5 THEN concat('eps_surprise (', pts_eps_surprise, ' pts)') END,
+         CASE WHEN pts_revenue_surprise >= 3 THEN concat('revenue_surprise (', pts_revenue_surprise, ' pts)') END,
+         CASE WHEN pts_guidance_gap >= 3 THEN concat('guidance_gap (', pts_guidance_gap, ' pts)') END,
+         CASE WHEN pts_margin_drop > 0 THEN 'margin_drop (5 pts)' END,
+         CASE WHEN pts_credit_provisions > 0 THEN 'credit_provisions (10 pts)' END,
+         CASE WHEN pts_inventory_build > 0 THEN 'inventory_build (5 pts)' END), x -> x IS NOT NULL) AS score_drivers,
        concat_ws('; ',
          CASE WHEN abs(eps_surprise_pct) >= 5 THEN concat('EPS ', CASE WHEN eps_surprise_pct > 0 THEN 'beat ' ELSE 'miss ' END, abs(eps_surprise_pct), '%') END,
          CASE WHEN abs(revenue_surprise_pct) >= 3 THEN concat('revenue ', revenue_surprise_pct, '% vs consensus') END,
@@ -44,4 +60,4 @@ SELECT *,
          CASE WHEN gross_margin_change_bps <= -150 THEN concat('gross margin ', gross_margin_change_bps, ' bps q/q') END,
          CASE WHEN provision_change_pct >= 50 THEN concat('credit provisions +', provision_change_pct, '% q/q') END,
          CASE WHEN inventory_yoy_pct >= 15 THEN concat('inventory +', inventory_yoy_pct, '% y/y') END) AS score_reasons
-FROM metrics;
+FROM points;
