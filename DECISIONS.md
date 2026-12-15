@@ -59,3 +59,12 @@ Every decision made during the build: the decision, the options considered, and 
   - (a) Three personas, including a supervisor or compliance reviewer. A stronger audit-trail story, but more to build and present.
   - (b) Two personas, without the supervisor. A simpler demo.
 - **Why:** [YOUR WORDS]
+
+## D-007 — No "add a new sector" closing scene
+
+- **Date:** 2026-12-15
+- **Decision:** The demo has no live coverage-expansion scene. It stays focused on the earnings-day issuer update. The headcount point is spoken rather than shown.
+- **Options considered:**
+  - (a) Add a 2-minute "add a new sector" scene with a pre-run fallback. Shows the headcount saving, but is one more moment to build and rehearse.
+  - (b) Skip it. A simpler demo with one focused storyline.
+- **Why:** [YOUR WORDS]

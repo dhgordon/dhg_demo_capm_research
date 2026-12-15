@@ -13,3 +13,4 @@ Date · what was tried · what failed · what changed and why. Used to write how
 | 2026-12-15 | First commit pushed by the builder: context file, pointer file, .gitignore and the logs. | The AI tool's commit would have added a co-author trailer naming an internal tool. | The builder commits and pushes; the AI stages the changes (D-004). Checked the author, the file list and the commit message on the remote. |
 | 2026-12-15 | Drafted USE_CASE.md for framing A (D-005). | — | Personas, numbers, names and planted data issues are left PROPOSED or OPEN for the builder to decide. |
 | 2026-12-15 | Updated the USE_CASE.md personas (D-006): dropped the supervisor/compliance reviewer. | — | Removed the persona row, kept the approval record in the use case text, and renumbered the open decisions. |
+| 2026-12-15 | Recorded D-007: no "add a new sector" scene. | — | Moved the scene to out-of-scope in USE_CASE.md and renumbered the open decisions. |

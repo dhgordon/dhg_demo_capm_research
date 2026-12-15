@@ -54,11 +54,10 @@ Each stage uses the output of the one before it. Technical choices are decided l
 ## 6. Scope
 
 - **In scope:** quarterly earnings updates for a fictional coverage universe made only of synthetic data. A human approves every update.
-- **Out of scope:** real market data, automatic publication without approval, trading signals, and client distribution.
+- **Out of scope:** real market data, automatic publication without approval, trading signals, client distribution, and a live "add a new sector" scene (D-007).
 
 ## 7. Open decisions
 
-1. Whether to add a short "add a new sector" closing scene (framing B) to show the headcount message.
-2. The fictional firm and issuer names. They must be checked so they don't match real companies.
-3. Which data issues to plant (for example an earnings miss or a guidance cut).
-4. The baseline and target numbers in section 5.
+1. The fictional firm and issuer names. They must be checked so they don't match real companies.
+2. Which data issues to plant (for example an earnings miss or a guidance cut).
+3. The baseline and target numbers in section 5.
