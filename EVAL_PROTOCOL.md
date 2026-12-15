@@ -64,3 +64,5 @@ Nothing dated after decision time is used. The drafting prompt is built from the
 ## Change log
 
 - 2026-12-15: protocol written (D-030). No results yet.
+- 2026-12-15, before the first 2026Q3 run (D-041): **M6 clarified.** The four approved judges are binary Guidelines judges (yes or no per draft). M6 therefore uses the `grounded` judge, with a pass mark of a pass rate of at least 0.9, and every failing draft is listed by name. "No draft below 0.7" doesn't apply to binary judges. Relevance is not measured by its own judge; `no_invented_data`, `actionable_next_step` and `hedged_inference` are reported alongside, with no pass mark. The original M6 text above is unchanged.
+- 2026-12-15, before the first 2026Q3 run: prompts frozen as `v1` after tuning on 2026Q2 only (3 tuning runs, logged in BUILD_LOG.md). Generator `databricks-gpt-5-4`; judge `databricks-claude-opus-5-5`.

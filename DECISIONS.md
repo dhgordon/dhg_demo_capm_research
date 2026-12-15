@@ -344,3 +344,21 @@ Every decision made during the build: the decision, the options considered, and 
   - **Entitlements are stored as data** in `research.entitlements`, instead of the two groups planned in D-025, because account-level groups need account admin rights.
 - **Alternatives:** the D-025 groups; dynamic views; policies directly on `gold_earnings_surprise`, which would make AI results depend on who ran the job.
 - **Why:** [REWRITE IN YOUR WORDS]
+
+## D-040 — Intelligent step: option A, with the models
+- **Date:** 2026-12-15
+- **Decision:**
+  - The explainable score with named point components is stored on every gold row.
+  - For every issuer reporting that night, `ai_query` produces a tone flag (with a verbatim quote) and a sourced draft (strict JSON schema, temperature 0, `failOnError => false`).
+  - The rank comes from the score plus one named tone component (cautious 3 points, negative 5 points).
+  - **Generator:** `databricks-gpt-5-4` (GPT family; it supports temperature 0 with strict JSON in batch).
+  - **Judge:** `databricks-claude-opus-5-5`, a different family from the generator.
+  - Four Guidelines judges: grounded, no invented data, actionable next step, hedged inference.
+- **Alternatives:** (B) the top 5 only, which would have needed a protocol change; (C) a trained model, with no labels to train on. Some endpoints were rejected: `gpt-5-5`, `gemini-3-8-flash` and other newer endpoints reject temperature, and one endpoint isn't available for batch inference.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-041 — EVAL_PROTOCOL M6 clarification (dated note added before any 2026Q3 result)
+- **Date:** 2026-12-15
+- **Decision:** Option A. M6 = the binary grounded judge with a pass rate of at least 0.9, with failing drafts listed by name. Relevance is not measured; the other three judges are reported alongside.
+- **Alternatives:** (B) add a numeric groundedness judge and a relevance judge, for six judges.
+- **Why:** [REWRITE IN YOUR WORDS]
