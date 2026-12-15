@@ -121,3 +121,13 @@ Every decision made during the build: the decision, the options considered, and 
   - (2) Change some numbers or issuers.
   - (3) Use a different signal type for a sector.
 - **Why:** [YOUR WORDS]
+
+## D-013 — B1: Raw datasets and file formats
+
+- **Date:** 2026-12-15
+- **Decision:** Option B, Core 5. issuers.csv, financials.csv, consensus.csv, one text transcript per issuer per quarter, and news.json, all in the UC volume `raw_landing`.
+- **Options considered:**
+  - (A) Core 4, with actuals and consensus in one file.
+  - (B) Core 5, with consensus separate.
+  - (C) Core 5 plus daily prices.
+- **Why:** [YOUR WORDS]
