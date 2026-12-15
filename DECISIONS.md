@@ -399,3 +399,14 @@ Every decision made during the build: the decision, the options considered, and 
   - Text instructions, 4 example SQL pairs, 1 join and 5 starter questions. The space is exported to `src/genie/space.json`.
 - **Alternatives:** include the ungoverned queue and signals tables; define "late" against `due_at` (blocked by the demo-clock mismatch).
 - **Why:** [REWRITE IN YOUR WORDS]
+
+## D-046 — Databricks App: screens, framework, style (revises D-031)
+- **Date:** 2026-12-15
+- **Decision:**
+  - **Screens:** Overview, Morning queue, Issuer review and Ask Genie, as approved.
+  - **Framework:** FastAPI with uvicorn and server-rendered HTML (Jinja), instead of D-031's Streamlit, so every route can be checked.
+  - **Style:** plain and functional (one stylesheet, neutral layout, status badges).
+  - **Identity:** user authorization (`sql`, `dashboards.genie`) for all UC and Genie reads. The app's service principal is used only for the entitlement lookup and Lakebase, where the app applies the entitlement: sector scope, unpublished visibility, and approval by P1 or by P2 within their own sector.
+  - **Queue rank:** rule score plus tone points, as in D-040.
+- **Alternatives:** Streamlit (D-031); a CSS framework; your own design.
+- **Why:** [REWRITE IN YOUR WORDS]

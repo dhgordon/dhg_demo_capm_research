@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% set active = 'overview' %}{% block title %}Overview{% endblock %}
+{% block body %}
+<h1>This morning at a glance{% if biz %} — {{ biz.quarter }}{% endif %}</h1>
+<p class="source">Shows what landed overnight, what the quality rules caught, and how far the morning's updates have got. Each number names the stage that produced it.</p>
+<h2>The journey</h2>
+<div class="journey">
+  <div class="step"><b>1 · Raw files</b><br>Vendor exports land in a Unity Catalog volume{% if pipe %}<br>{{ '{:,}'.format(pipe.rows_landed or 0) }} rows across {{ pipe.feed_periods }} feed-periods{% endif %}</div><div class="arrow">→</div>
+  <div class="step"><b>2 · Lakeflow</b><br>Ingest, conform, quality rules{% if pipe %}<br>{{ pipe.quarantined }} rows quarantined · {{ pipe.breaks }} reconciliation break(s){% endif %}</div><div class="arrow">→</div>
+  <div class="step"><b>3 · Unity Catalog</b><br>Governed gold: sector filter, masks on unpublished fields</div><div class="arrow">→</div>
+  <div class="step"><b>4 · GenAI</b><br>Tone flag and a sourced draft per reporting issuer{% if biz %}<br>{{ biz.drafts }} drafts{% endif %}</div><div class="arrow">→</div>
+  <div class="step"><b>5 · Lakebase</b><br>Review workflow and history{% if biz %}<br>{{ biz.approved }} approved · {{ biz.in_review }} in review{% endif %}</div><div class="arrow">→</div>
+  <div class="step"><b>6 · Genie and this app</b><br>Questions and actions, as the signed-in person</div>
+</div>
+<h2>Coverage this quarter <span class="src">(source: gold_coverage_results and v_update_status in Unity Catalog, as you)</span></h2>
+{% if biz %}
+<div class="cards">
+  <div class="card"><div class="n">{{ biz.reported }}</div><div class="l">issuers reported (visible to you)</div></div>
+  <div class="card"><div class="n">{{ biz.misses }}</div><div class="l">EPS misses (worse than −3% vs consensus)</div></div>
+  <div class="card"><div class="n">{{ biz.beats }}</div><div class="l">EPS beats (better than +3%)</div></div>
+  <div class="card"><div class="n">{{ biz.drafts }}</div><div class="l">AI drafts ready for review</div></div>
+  <div class="card"><div class="n">{{ biz.approved }}</div><div class="l">updates approved</div></div>
+  <div class="card"><div class="n">{{ biz.late }}</div><div class="l">late (not approved within 24 h of the draft)</div></div>
+  <div class="card"><div class="n">{{ ('%.0f' % biz.median_review_minutes) ~ ' min' if biz.median_review_minutes is not none else '—' }}</div><div class="l">median time from draft to approval</div></div>
+</div>
+{% else %}<p class="restricted">Not available for your role ({{ biz_err }}).</p>{% endif %}
+<h2>Data quality overnight <span class="src">(source: Lakeflow reconciliation and quarantine tables)</span></h2>
+{% if pipe %}
+<div class="cards">
+  <div class="card"><div class="n">{{ pipe.reconciled }} / {{ pipe.feed_periods }}</div><div class="l">feed-periods reconciled to vendor control totals</div></div>
+  <div class="card"><div class="n">{{ pipe.breaks }}</div><div class="l">reconciliation breaks</div></div>
+  <div class="card"><div class="n">{{ pipe.quarantined }}</div><div class="l">rows quarantined by quality rules</div></div>
+</div>
+{% if pipe.break_detail %}<p class="note">Break: {{ pipe.break_detail }}</p>{% endif %}
+{% if pipe.quarantine_by_rule %}<p class="src">Quarantine by rule: {{ pipe.quarantine_by_rule }}</p>{% endif %}
+{% else %}<p class="restricted">Pipeline detail is not available for your role ({{ pipe_err }}).</p>{% endif %}
+{% endblock %}

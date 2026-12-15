@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% set active = 'queue' %}{% block title %}{{ ticker }}{% endblock %}
+{% block body %}
+{% if not f %}<h1>{{ ticker }}</h1><p class="restricted">{{ err }}</p>{% else %}
+<h1>{{ f.issuer_name }} <span class="src">{{ ticker }} · {{ f.sector }} · {{ quarter }} · reported {{ f.report_date }}</span></h1>
+<p class="source">Read the AI's sourced draft next to the facts and evidence, then edit, assign and approve; every change is recorded. Facts: Unity Catalog gold (as you). Draft, status and history: Lakebase. Evidence: transcript and news in Unity Catalog.</p>
+{% if saved %}<p class="ok">Saved to Lakebase. The change is in the history below.</p>{% endif %}
+<div class="grid2">
+<div>
+  <div class="panel"><h2>Results vs consensus <span class="src">(gold_coverage_results)</span></h2>
+  <table>
+    <tr id="F.revenue_musd"><td>Revenue</td><td class="num">${{ '{:,.1f}'.format(f.revenue_musd) }}M</td><td class="num">cons. ${{ '{:,.1f}'.format(f.consensus_revenue_musd) }}M</td><td class="num">{{ '%+.1f%%' % f.revenue_surprise_pct }}</td></tr>
+    <tr id="F.eps_diluted"><td>Diluted EPS</td><td class="num">${{ '%.2f' % f.eps_diluted }}</td><td class="num">cons. ${{ '%.2f' % f.consensus_eps }}</td><td class="num">{{ '%+.1f%%' % f.eps_surprise_pct }}</td></tr>
+    <tr id="F.guidance_gap_pct"><td>Next-quarter guidance vs consensus</td><td></td><td></td><td class="num">{{ '%+.1f%%' % f.guidance_gap_pct if f.guidance_gap_pct is not none }}</td></tr>
+    <tr><td>Attention score</td><td colspan="3">{% if f.rule_score is none %}<span class="restricted">hidden for your role</span>{% else %}{{ '%.1f' % f.rule_score }} — {{ f.score_reasons }}{% endif %}</td></tr>
+  </table></div>
+  {% if show_unpub and rev %}
+  <div class="panel"><h2>Call tone <span class="src">(AI, {{ rev.draft_model }}, prompt {{ rev.draft_prompt_version }})</span></h2>
+    <p><b>{{ rev.tone }}</b> — “{{ rev.tone_quote }}”</p></div>
+  {% endif %}
+  <div class="panel"><h2>AI draft <span class="src">(Lakebase; first draft for the analyst to edit)</span></h2>
+  {% if not draft %}<p class="restricted">The draft is unpublished research and isn't shown for your role.</p>{% else %}
+    <p>{{ draft.summary }}</p>
+    <b>Results vs consensus</b><ul>{% for x in draft.results_vs_consensus %}<li>{{ x.statement }} <span class="src">{% for s in x.source_ids %}<a href="#{{ s }}">{{ s }}</a> {% endfor %}</span></li>{% endfor %}</ul>
+    <b>Key themes</b><ul>{% for x in draft.key_themes %}<li><b>{{ x.theme }}</b>: “{{ x.quote }}” <span class="src"><a href="#{{ x.source_id }}">{{ x.source_id }}</a></span></li>{% endfor %}</ul>
+    <b>Risks</b><ul>{% for x in draft.risks %}<li>[{{ x.basis.replace('_', ' ') }}] {{ x.risk }} <span class="src">{% for s in x.source_ids %}<a href="#{{ s }}">{{ s }}</a> {% endfor %}</span></li>{% endfor %}</ul>
+    <b>Suggested next action</b><p>{{ draft.next_action.action }} <span class="src">({{ draft.next_action.rationale }})</span></p>
+  {% endif %}</div>
+</div>
+<div>
+  <div class="panel"><h2>Review <span class="src">(Lakebase workflow.update_reviews)</span></h2>
+  {% if rev %}
+    <p>Status <span class="badge {{ rev.status }}">{{ rev.status.replace('_', ' ') }}</span> · due {{ rev.due_at.strftime('%d %b %H:%M') if rev.due_at }} · draft ready {{ rev.draft_ready_at.strftime('%d %b %H:%M') if rev.draft_ready_at }}{% if rev.approved_at %} · approved {{ rev.approved_at.strftime('%d %b %H:%M') }} by {{ rev.approved_by }}{% endif %}</p>
+    {% if can_edit %}
+    <form method="post">
+      <label>Status</label><select name="status">{% for s in ['new', 'in_review', 'changes_requested', 'approved'] %}<option value="{{ s }}" {{ 'selected' if rev.status == s }}>{{ s.replace('_', ' ') }}</option>{% endfor %}</select>
+      <label>Owner</label><input type="text" name="owner_role" value="{{ rev.owner_role or '' }}">
+      <label>Notes</label><textarea name="analyst_notes" rows="2">{{ rev.analyst_notes or '' }}</textarea>
+      <label>Update text (the analyst's version)</label><textarea name="edited_text" rows="5">{{ rev.edited_text or (draft.summary if draft else '') }}</textarea>
+      <p><button type="submit">Save</button></p>
+    </form>
+    {% else %}<p class="restricted">Read-only for your role.</p>{% endif %}
+  {% else %}<p class="restricted">No review record yet.</p>{% endif %}</div>
+  <div class="panel"><h2>History <span class="src">(Lakebase workflow.review_events, written by the database)</span></h2>
+  <table><tr><th>When</th><th>Change</th><th>Field</th><th>New value</th><th>By</th></tr>
+  {% for h in hist %}<tr><td>{{ h.at.strftime('%d %b %H:%M') }}</td><td>{{ h.event_type }}</td><td>{{ h.field or '' }}</td><td>{{ (h.new_value or '')[:60] }}</td><td>{{ h.actor }}</td></tr>{% endfor %}</table></div>
+  <div class="panel"><h2>Source evidence <span class="src">(Unity Catalog: transcript and news, as you)</span></h2>
+  {% if ev_err %}<p class="restricted">Evidence is not available for your role.</p>{% endif %}
+  {% for e in evidence %}<div id="{{ e.id }}"><p><b>{{ e.id }}</b> <span class="src">{{ e.kind }} · {{ e.at }}</span></p>
+    {% if e.kind == 'transcript' %}<details><summary>Show transcript</summary><pre>{{ e.text }}</pre></details>{% else %}<p>{{ e.text }}</p>{% endif %}</div>{% endfor %}</div>
+</div>
+</div>
+{% endif %}
+{% endblock %}

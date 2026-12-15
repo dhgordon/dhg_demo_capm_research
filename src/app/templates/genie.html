@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% set active = 'genie' %}{% block title %}Ask Genie{% endblock %}
+{% block body %}
+<h1>Ask Genie</h1>
+<p class="source">Ask about coverage in plain English and see the answer, the table and the SQL it ran. It runs as you, so the Unity Catalog filters and masks apply. Source: Genie space “Research Coverage (synthetic)” over the governed gold tables.</p>
+<form method="post" class="panel"><input type="text" name="question" value="{{ question }}" placeholder="e.g. Which misses don't have an approved update yet?"><p><button type="submit">Ask</button></p>
+{% if starters %}<p class="src">Try: {% for s in starters %}<a href="#" onclick="document.querySelector('[name=question]').value=this.textContent;return false;">{{ s }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}</form>
+{% if answer %}
+<div class="panel">
+  {% if answer.error %}<p class="note">Genie returned an error: {{ answer.error }}</p>{% endif %}
+  {% if answer.text %}<p>{{ answer.text }}</p>{% endif %}
+  {% if answer.columns %}<table><tr>{% for c in answer.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for r in answer.rows %}<tr>{% for v in r %}<td>{{ v if v is not none else '' }}</td>{% endfor %}</tr>{% endfor %}</table>{% endif %}
+  {% if answer.sql %}<details><summary>SQL Genie ran</summary><pre>{{ answer.sql }}</pre></details>{% endif %}
+  <p class="src">Status: {{ answer.status }}</p>
+</div>
+{% endif %}
+{% endblock %}

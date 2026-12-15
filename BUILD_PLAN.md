@@ -109,7 +109,9 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **Verify:** 6 benchmark questions through the Conversation API. For example: "Which issuers missed EPS consensus by more than 5% in 2026Q3?", "Which misses have no approved update?", "Median time from release to approved update?" Each generated SQL and answer is compared with the expected answer.
 - **Evidence:** `evidence/genie_answers.md`.
 
-### 2.6 Databricks App
+### 2.6 Databricks App — built (D-046), evidence/10_app.md
+> **As built:** FastAPI with uvicorn (not Streamlit); user-token reads; Lakebase writes through the app service principal with app-enforced rules. The text below is the original plan.
+
 - **Story:** one screen for the analyst's morning.
 - **Screens:**
   1. **Morning queue:** ranked, with score reasons and status.

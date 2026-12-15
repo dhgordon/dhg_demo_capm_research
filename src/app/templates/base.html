@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Research Workbench — {% block title %}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header>
+  <span class="brand">Research Workbench <span class="src">(synthetic data)</span></span>
+  <nav>
+    <a href="/" class="{{ 'active' if active == 'overview' }}">Overview</a>
+    <a href="/queue" class="{{ 'active' if active == 'queue' }}">Morning queue</a>
+    <a href="/genie" class="{{ 'active' if active == 'genie' }}">Ask Genie</a>
+  </nav>
+  <span class="who">{{ email }} · <b>{{ ent.persona or '—' }}</b> {{ ent.label }}{% if ent.allowed_sector %} · sectors: {{ ent.allowed_sector }}{% endif %}{% if not ent.can_see_unpublished %} · unpublished fields hidden{% endif %}</span>
+</header>
+<main>{% block body %}{% endblock %}</main>
+</body></html>

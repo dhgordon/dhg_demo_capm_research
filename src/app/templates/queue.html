@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% set active = 'queue' %}{% block title %}Morning queue{% endblock %}
+{% block body %}
+<h1>Morning queue — {{ quarter }}</h1>
+<p class="source">Shows which reported issuers to work on first, and why. Attention score = rule score from the results plus tone points (+5 negative, +3 cautious call). Results and score: Unity Catalog (gold_coverage_results, filtered and masked for you). Tone, status and due time: Lakebase review records.</p>
+{% if err %}<p class="restricted">Results not available for your role ({{ err }}).</p>{% endif %}
+<table>
+<tr><th>#</th><th>Issuer</th><th>Sector</th><th class="num">EPS vs cons.</th><th class="num">Revenue vs cons.</th><th class="num">Guidance vs cons.</th><th class="num">Attention score</th><th>Why</th><th>Call tone</th><th>Status</th><th>Due</th></tr>
+{% for r in rows %}
+<tr>
+  <td>{{ loop.index }}</td>
+  <td><a href="/issuer/{{ r.ticker }}">{{ r.issuer_name }}</a> <span class="src">{{ r.ticker }}</span></td>
+  <td>{{ r.sector }}</td>
+  <td class="num">{{ '%+.1f%%' % r.eps_surprise_pct if r.eps_surprise_pct is not none }}</td>
+  <td class="num">{{ '%+.1f%%' % r.revenue_surprise_pct if r.revenue_surprise_pct is not none }}</td>
+  <td class="num">{{ '%+.1f%%' % r.guidance_gap_pct if r.guidance_gap_pct is not none }}</td>
+  <td class="num">{% if r.queue_score is none %}<span class="restricted">hidden</span>{% else %}{{ '%.1f' % r.queue_score }}{% if r.tone_pts %} <span class="src">(incl. +{{ '%.0f' % r.tone_pts }} tone)</span>{% endif %}{% endif %}</td>
+  <td>{% if r.score_reasons == 'RESTRICTED' %}<span class="restricted">RESTRICTED</span>{% else %}{{ r.score_reasons or '' }}{% endif %}</td>
+  <td>{% if r.tone == 'RESTRICTED' %}<span class="restricted">RESTRICTED</span>{% else %}{{ r.tone or '' }}{% endif %}</td>
+  <td>{% if r.status %}<span class="badge {{ r.status }}">{{ r.status.replace('_', ' ') }}</span>{% endif %}</td>
+  <td>{{ r.due_at.strftime('%d %b %H:%M') if r.due_at }}</td>
+</tr>
+{% endfor %}
+</table>
+{% if rows and rows[0].queue_score is none %}<p class="note">The attention score is unpublished research and is hidden for your role, so this list is in alphabetical order, not a ranking.</p>{% endif %}
+{% endblock %}

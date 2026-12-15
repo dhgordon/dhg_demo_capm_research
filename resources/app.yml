@@ -1,0 +1,25 @@
+resources:
+  apps:
+    research_workbench:
+      name: ${var.app_name}
+      description: Research Workbench — morning queue, sourced AI drafts, review and approval, Ask Genie. Synthetic data (D-046).
+      source_code_path: ../src/app
+      # User authorization: SQL and Genie calls run as the signed-in person, so Unity Catalog policies apply per user.
+      user_api_scopes:
+        - sql
+        - dashboards.genie
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: genie-space
+          genie_space:
+            name: Research Coverage (synthetic)
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+        - name: database
+          postgres:
+            branch: projects/research-workbench/branches/production
+            database: projects/research-workbench/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE

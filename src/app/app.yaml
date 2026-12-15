@@ -1,0 +1,13 @@
+# Research Workbench (D-046). Port 8000 is what the Apps platform expects (DATABRICKS_APP_PORT default).
+command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: LAKEBASE_ENDPOINT
+    value: projects/research-workbench/branches/production/endpoints/primary
+  - name: UC_CATALOG
+    value: capm_research_copilot_catalog
+  - name: UC_SCHEMA
+    value: research
