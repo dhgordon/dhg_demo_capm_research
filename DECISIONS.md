@@ -68,3 +68,23 @@ Every decision made during the build: the decision, the options considered, and 
   - (a) Add a 2-minute "add a new sector" scene with a pre-run fallback. Shows the headcount saving, but is one more moment to build and rehearse.
   - (b) Skip it. A simpler demo with one focused storyline.
 - **Why:** [YOUR WORDS]
+
+## D-008 — Fictional names: style and clash rule
+
+- **Date:** 2026-12-15
+- **Decision:** Option C for style: invented names with a visible "(synthetic)" label and made-up 4-letter Z tickers. Strict rule for clashes: reject any name used by an active company, brand or trademark anywhere.
+- **Options considered:**
+  - Style: (A) obviously synthetic codes; (B) realistic invented names; (C) invented names with a label and Z tickers.
+  - Clash rule: (A) strict; (B) moderate, which rejects only clashes in financial services, the demo's sectors or listed companies.
+- **Why:** [YOUR WORDS]
+- **Evidence:** evidence/name_check.md (16 of 28 candidates accepted).
+
+## D-009 — Coverage universe
+
+- **Date:** 2026-12-15
+- **Decision:** 15 fictional issuers in 3 sectors of 5: semiconductors, regional banks, specialty retail.
+- **Options considered:**
+  - (A) 15 issuers in 3 sectors of 5.
+  - (B) 12 issuers in 3 sectors of 4.
+  - (C) 9 issuers in 3 sectors of 3.
+- **Why:** [YOUR WORDS]

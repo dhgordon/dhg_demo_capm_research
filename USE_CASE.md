@@ -53,11 +53,11 @@ Each stage uses the output of the one before it. Technical choices are decided l
 
 ## 6. Scope
 
-- **In scope:** quarterly earnings updates for a fictional coverage universe made only of synthetic data. A human approves every update.
+- **In scope:** quarterly earnings updates for a fictional coverage universe made only of synthetic data: 15 issuers in 3 sectors (semiconductors, regional banks, specialty retail; D-009). A human approves every update.
 - **Out of scope:** real market data, automatic publication without approval, trading signals, client distribution, and a live "add a new sector" scene (D-007).
 
 ## 7. Open decisions
 
-1. The fictional firm and issuer names. They must be checked so they don't match real companies.
+1. Which accepted name goes to the firm and to each issuer. The style and clash rule are decided (D-008), and 16 names are checked in evidence/name_check.md.
 2. Which data issues to plant (for example an earnings miss or a guidance cut).
 3. The baseline and target numbers in section 5.
