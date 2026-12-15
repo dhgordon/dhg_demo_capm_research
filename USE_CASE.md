@@ -82,5 +82,4 @@ Each stage uses the output of the one before it. Technical choices are decided l
 
 ## 7. Open decisions
 
-1. Which data issues to plant (for example an earnings miss or a guidance cut).
-2. The baseline and target numbers in section 5.
+1. The baseline and target numbers in section 5.

@@ -89,3 +89,10 @@ The tickers first proposed for the rejected issuer names (ZQLM, ZVTR, ZKLM, ZHLV
 
 
 Note: this check lowers the risk but can't prove no business anywhere uses a name. Very small or unindexed businesses may not show up in search results.
+
+## Planted unknown ticker (D-012)
+
+```
+Unknownticker ZXQV  listed_name_hits=0 ticker_in_use=False
+{"symbols_checked": 13311, "candidates": 1, "clean": 1}
+```

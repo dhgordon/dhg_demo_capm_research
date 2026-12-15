@@ -98,3 +98,26 @@ Every decision made during the build: the decision, the options considered, and 
   - (b) Swap some names.
   - (c) Change the suffixes.
 - **Why:** [YOUR WORDS]
+
+## D-011 — How much to plant in the data
+
+- **Date:** 2026-12-15
+- **Decision:** Option A, focused. Plant 3 story signals (one per sector) and 3 kinds of data-quality problems: duplicate rows, a missing EPS value, and a ticker not in the coverage list. The exact issuers and numbers are approved separately.
+- **Options considered:**
+  - (A) Focused: 3 signals and 3 kinds of problems.
+  - (B) Rich: 6 signals and 5 kinds of problems.
+  - (C) Minimal: 1 signal and 1 kind of problem.
+- **Why:** [YOUR WORDS]
+
+## D-012 — Exact planted signals and data problems
+
+- **Date:** 2026-12-15
+- **Decision:** Approved the proposal as it is. The data covers 8 quarters (Q4 2025–Q3 2026), and the demo opens on Q3 2026.
+  - Story signals: S1 Dravmont (EPS miss and guidance cut), S2 Fenwarrow (jump in credit losses), S3 Pruvelle (beat with a cautious call).
+  - Data problems: Q1 duplicates, Q2 missing EPS for ZTSR in Q2 2026, Q3 4 news rows tagged ZXQV.
+  - Exact values are in src/data/SPEC.md.
+- **Options considered:**
+  - (1) Approve as proposed.
+  - (2) Change some numbers or issuers.
+  - (3) Use a different signal type for a sector.
+- **Why:** [YOUR WORDS]
