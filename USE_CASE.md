@@ -1,6 +1,6 @@
 # Use Case — Earnings-Day Issuer Update
 
-> **Status: approved (D-020).** The framing (D-005), personas (D-006), scope (D-007), fictional names (D-008–D-010) and GenAI-only AI (D-019) are decided. On 2026-12-16 the builder checked the market and regulatory claims in §2 and §3 against their sources and reworded them to match (see the note at the end of §3). One [CHECK] remains, on FINRA Rule 2241.
+> **Status: approved (D-020).** The framing (D-005), personas (D-006), scope (D-007), fictional names (D-008–D-010) and GenAI-only AI (D-019) are decided. On 2026-12-16 the builder checked the market and regulatory claims in §2 and §3 against their sources and reworded them to match (see the note at the end of §3). No [CHECK] items remain.
 > Markers: **[ASSUMPTION]** means invented for a realistic customer. **[CHECK]** means a market or regulatory claim to verify before it goes in the deck. **[YOUR WORDS]** means a narrative to rewrite in your own words.
 
 **Customer (fictional):** Hollinvarre Capital Research (synthetic), the equity research arm of a mid-size broker-dealer. It covers about 400 issuers in 12 sectors across the US and Europe, with 25 analysts and 15 associates. **[ASSUMPTION]**
@@ -29,9 +29,9 @@
 2. **Clients now have an alternative to a late update.** In Brunswick's 2026 institutional investor survey, 44% said they trust AI summaries of financial content as much as sell-side-written summaries ([Axios on the Brunswick survey, Feb 2026](https://www.axios.com/2026/02/05/institutional-investors-ai-investment-research-brunswick)). If the firm's update arrives two days after the release, clients may already have read an AI summary instead.
 3. **Hiring freeze with growing coverage demand.** The firm has a headcount freeze and a cost target for the coming year, while sales asks for more coverage in growth sectors. **[ASSUMPTION]**
 
-Constraint that shapes the solution: in the US, FINRA Rule 2241 requires firms to have written supervisory procedures covering research reports, and firms review notes before publication **[CHECK: confirm against the rule text on finra.org]**. Research rules require firms to control how claims are sourced and substantiated. They don't prohibit AI drafting, but published research must remain traceable, supportable and subject to appropriate controls.
+Constraint that shapes the solution: firms review notes before publication. Research rules require firms to control how claims are sourced and substantiated. They don't prohibit AI drafting, but published research must remain traceable, supportable and subject to appropriate controls.
 
-> **Note, 2026-12-16:** the builder checked the claims above against their sources and reworded them to match the README. Changes: the analyst-time estimate is "up to 30–40%" of sell-side analysts' time; the survey figure is 44% (Brunswick, 2026), not about 40%; the payment rules require assessment of research quality and its value or usefulness, not timeliness; research rules don't prohibit AI drafting but require traceable, supportable, controlled research (replacing "rules out black-box AI writing").
+> **Note, 2026-12-16:** the builder checked the claims above against their sources and reworded them to match the README. Changes: the analyst-time estimate is "up to 30–40%" of sell-side analysts' time; the survey figure is 44% (Brunswick, 2026), not about 40%; the payment rules require assessment of research quality and its value or usefulness, not timeliness; research rules don't prohibit AI drafting but require traceable, supportable, controlled research (replacing "rules out black-box AI writing"). The unconfirmed FINRA Rule 2241 reference was dropped.
 
 ## 4. Personas
 
