@@ -21,7 +21,7 @@ Writing an issuer update after an earnings release takes an analyst 16 hours ove
 - In Brunswick’s 2026 survey, 44% of institutional investors said they trust AI summaries of financial content as much as sell-side written summaries 
 - Research rules require firms to control how claims are sourced and substantiated. They don’t prohibit AI drafting, but published research must remain traceable, supportable, and subject to appropriate controls.
 
-Sources and the [CHECK] items are in [USE_CASE.md](USE_CASE.md) §3.
+Sources and the items are in [USE_CASE.md](USE_CASE.md) §3.
 
 ## What it delivers
 
