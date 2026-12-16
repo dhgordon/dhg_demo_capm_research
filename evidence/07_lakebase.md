@@ -1,161 +1,83 @@
-# Evidence 07 — Lakebase (Autoscaling Postgres) workflow records
+# Evidence 07 — Lakebase workflow records, history and the edit test
 
-- **Date:** 2026-12-15. Design: D-043.
-- **Project:** `research-workbench` (Autoscaling), branch `production`, endpoint `primary`, database `databricks_postgres`, schema `workflow`.
-- **Code:**
-  - `src/serve/workflow_ddl.sql`: tables, constraints and history triggers.
-  - `src/serve/sync_lakebase.py`: the daily-job task `sync_lakebase`.
-- **Auth:** an OAuth database credential from the SDK (`w.postgres.generate_database_credential`), used as the password with `sslmode=require`, one per run. There's no static password.
-- **Pattern:** `INSERT … ON CONFLICT (ticker, fiscal_quarter) DO UPDATE SET` touches machine-owned columns only, so human-owned columns are never in the update list. A trigger writes one `review_events` row per changed field, with the actor taken from `SET LOCAL app.actor`.
+Generated 2026-12-16 01:23:12 UTC by tools/generate_evidence.py from the live workspace.
 
-## Project check
-```
-branch   projects/research-workbench/branches/production READY
-endpoint projects/research-workbench/branches/production/endpoints/primary ACTIVE
-```
+Proves the operational workflow lives in Lakebase (Autoscaling Postgres). It shows counts by status and a sample, then runs a live test: a human edit to one review, a rerun of the Lakebase sync task on its own, and proof that the edit survived and the history has one row per change.
 
-## First sync (all 15 2026Q3 issuers)
-```
-RUN_SUMMARY {"task": "sync_lakebase", "source_rows": 15, "inserted": 15, "updated": 0, "reviews_by_status": {"new": 15}, "events_by_type": {"created": 15}}
-```
+## Reviews by quarter and status
 
-## Sample rows (`databricks psql --project research-workbench`), before any edit
-```
- ticker | fiscal_quarter | queue_rank |   tone   | draft_prompt_version |         due_at         
---------+----------------+------------+----------+----------------------+------------------------
- ZDRV   | 2026Q3         |          1 | negative | v2                   | 2026-10-30 17:00:00+00
- ZFNW   | 2026Q3         |          2 | cautious | v2                   | 2026-10-30 17:00:00+00
- ZPRV   | 2026Q3         |          3 | cautious | v2                   | 2026-10-30 17:00:00+00
- ZQRL   | 2026Q3         |          4 | cautious | v2                   | 2026-11-07 17:00:00+00
-(4 rows)
+| fiscal_quarter | status | reviews |
+|---|---|---|
+| 2026Q2 | new | 14 |
+| 2026Q3 | new | 15 |
 
-```
+## Sample (top of the 2026Q3 queue)
 
-## Edit-survives-refresh test
+| ticker | fiscal_quarter | queue_rank | tone | draft_prompt_version | status | due_at |
+|---|---|---|---|---|---|---|
+| ZDRV | 2026Q3 | 1 | negative | v2 | new | 2026-10-30 17:00:00+00:00 |
+| ZFNW | 2026Q3 | 2 | cautious | v2 | new | 2026-10-30 17:00:00+00:00 |
+| ZPRV | 2026Q3 | 3 | cautious | v2 | new | 2026-10-30 17:00:00+00:00 |
+| ZQRL | 2026Q3 | 4 | cautious | v2 | new | 2026-11-07 17:00:00+00:00 |
+| ZVRN | 2026Q3 | 5 | positive | v2 | new | 2026-10-29 17:00:00+00:00 |
 
-**1. A manual edit, acting as an analyst** (`SET LOCAL app.actor = 'analyst P2 (manual test)'`). ZDRV's status, owner, notes and edited text were changed. The constraints were also tested:
-```
-UPDATE 1
-COMMIT
---- constraint: invalid status
-ERROR:  new row for relation "update_reviews" violates check constraint "update_reviews_status"
---- constraint: approved without approver
-ERROR:  new row for relation "update_reviews" violates check constraint "update_reviews_approval_recorded"
---- after edit, before refresh
---------+-----------+------------------------------------+------------------------------------------+------------------------------------------+--------------------+-------------------------------
- ZDRV   | in_review | P2 Sector analyst (Semiconductors) | Confirm the inventory-correction length  | Dravmont missed on EPS (0.62 vs 0.71) an | t                  | 2026-12-15 19:38:09.690701+00
-(1 row)
+## Edit-survives-refresh test (live)
 
-```
+1. **Human edit:** one analyst note on ZORB 2026Q3 (actor `evidence test (analyst)`).
 
-**2. Rerun the sync:**
-```
-RUN_SUMMARY {"task": "sync_lakebase", "source_rows": 15, "inserted": 0, "updated": 15, "reviews_by_status": {"in_review": 1, "new": 14}, "events_by_type": {"created": 15, "edit": 2, "note": 1, "status_change": 1}}
-```
+| ticker | status | analyst_notes | machine_refreshed_at |
+|---|---|---|---|
+| ZORB | new | Evidence test 2026-12-16 01:23:12 UTC: confirm the photonics order book before publishing. | 2026-12-16 01:21:59.293844+00:00 |
 
-**3. After the refresh:**
-```
---- after refresh
---------+-----------+------------------------------------+------------------------------------------+------------------------------------------+--------------------+-------------------------------+----------------------
- ZDRV   | in_review | P2 Sector analyst (Semiconductors) | Confirm the inventory-correction length  | Dravmont missed on EPS (0.62 vs 0.71) an | t                  | 2026-12-15 19:44:24.872472+00 | v2
-(1 row)
+2. **Rerun of the sync task alone:** job run 906480283420927, result SUCCESS (the other tasks are DISABLED in an `only` run). Exit value:
 
---- counts by status
------------+-------
- in_review |     1
- new       |    14
-(2 rows)
+`{"task": "sync_lakebase", "source_rows": 15, "inserted": 0, "updated": 15, "reviews_by_status": {"new": 29}, "events_by_type": {"created": 29, "note": 4}}`
 
---- history for ZDRV
- event_id |  event_type   |     field     | old_value |                   new_value                   |          actor           
-----------+---------------+---------------+-----------+-----------------------------------------------+--------------------------
-        1 | created       |               |           |                                               | sync_lakebase
-       16 | status_change | status        | new       | in_review                                     | analyst P2 (manual test)
-       17 | edit          | owner_role    |           | P2 Sector analyst (Semiconductors)            | analyst P2 (manual test)
-       18 | note          | analyst_notes |           | Confirm the inventory-correction length with  | analyst P2 (manual test)
-       19 | edit          | edited_text   |           | Dravmont missed on EPS (0.62 vs 0.71) and cut | analyst P2 (manual test)
-(5 rows)
+3. **After the refresh:** the note is unchanged, and `machine_refreshed_at` moved forward.
 
---- events by type
- created       |    15
- edit          |     2
- note          |     1
- status_change |     1
-(4 rows)
+| ticker | status | analyst_notes | machine_refreshed_at |
+|---|---|---|---|
+| ZORB | new | Evidence test 2026-12-16 01:23:12 UTC: confirm the photonics order book before publishing. | 2026-12-16 01:26:13.224649+00:00 |
 
-```
+## History for ZORB 2026Q3 (one row per change)
 
-**Result:**
-- ZDRV's human-owned columns (status `in_review`, owner, notes, edited text, first-edit time) are unchanged after the refresh.
-- The machine column `machine_refreshed_at` moved from 19:38 to 19:44, proving the row was refreshed.
-- History has exactly one row per change: 1 `created` (sync), 1 `status_change`, 2 `edit` and 1 `note` (analyst).
-- The refresh changed no machine-owned value, so it added no `machine_refresh` events. A new draft version would add one.
-- The two rejected updates (invalid status; approved without approver) left no history, because their transactions rolled back.
+| event_id | event_type | field | new_value | actor | at |
+|---|---|---|---|---|---|
+| 59 | created |  |  | sync_lakebase | 2026-12-15 23:33:19.335386+00:00 |
+| 66 | note | analyst_notes | Evidence test 2026-12-16 01:03:12 UTC: confirm the photonics | evidence test (analyst) | 2026-12-16 01:03:13.934867+00:00 |
+| 67 | note | analyst_notes | Evidence test 2026-12-16 01:14:10 UTC: confirm the photonics | evidence test (analyst) | 2026-12-16 01:14:12.750175+00:00 |
+| 68 | note | analyst_notes | Evidence test 2026-12-16 01:19:18 UTC: confirm the photonics | evidence test (analyst) | 2026-12-16 01:19:20.663633+00:00 |
+| 69 | note | analyst_notes | Evidence test 2026-12-16 01:23:12 UTC: confirm the photonics | evidence test (analyst) | 2026-12-16 01:23:14.171479+00:00 |
 
-## Who enforces what (for the role-play)
-- **Unity Catalog (platform), on Delta:** which tables an identity can read, the sector row filter, and the masks on unpublished fields (evidence 06).
-- **Lakebase / Postgres (platform):** who can connect and which tables they can write (grants to the app's service principal, added in the app stage), the allowed status values, that an approval records who and when, and that every change is logged (constraints and trigger).
-- **The app, on Lakebase rows:** which reviews a signed-in person sees or edits, and who may approve. The app connects as its own service principal, so it applies the person's entitlement row itself.
-- **Caveat:** an admin connecting to Lakebase directly bypasses the app's row rules.
-
-echo
-
-echo "## Review status in Unity Catalog for Genie (D-044: Lakehouse Sync, CDC Beta)"
-
-echo
-
-echo "- **Why:** the D-033 plan (registering the database as a UC catalog) failed, because the user lacks CREATE CATALOG on the metastore."
-
-echo "- **Setup:** \`tools/setup_lakebase_cdc.sh\` streams the \`workflow\` schema's changes to \`capm_research_copilot_catalog.research_workflow.lb_*_history\`. The view \`research.v_update_status\` (\`src/serve/update_status_view.sql\`, daily-job task \`publish_status_view\`) takes the latest row per review, without draft text or notes."
-
-echo "- **First attempt:** both tables were SKIPPED (\"Does not have REPLICA IDENTITY FULL\"). I set it in the DDL and recreated the config; both are now STREAMING."
-
-echo
-
-echo '```'
-
-databricks postgres list-cdf-statuses projects/research-workbench/branches/production/databases/databricks-postgres/cdf-configs/workflow_to_uc --profile $P -o json
-
-python3 -c "import json,sys; [print(x['postgres_table'], x['state']) for x in json.load(sys.stdin)]"
-
-echo '```'
-
-echo
-
-echo "**Latency test:** \`UPDATE … SET status = 'in_review'\` on ZFNW in Lakebase was committed at 14:52:27. \`v_update_status\` showed \`in_review\` at 14:52:51, **about 24 seconds** later."
-
-echo
-
-echo "**Status in UC (\`SELECT status, count(*) FROM research.v_update_status GROUP BY 1\`):**"
-
-echo
-
-python3 -I tools/run_sql.py --profile $P "SELECT status, count(*) AS reviews FROM capm_research_copilot_catalog.research.v_update_status GROUP BY 1 ORDER BY 1"
-
-echo
-
-echo "**Known limit (flagged for the Genie stage):** report dates are on the demo calendar (2026-10-29), but review timestamps are real time (2026-12-15). So \`review_minutes\` (draft ready to approval) is meaningful, while comparisons with \`due_at\` aren't, until the demo-reset step aligns the clock."
+## Events by type
 
-## Review status in Unity Catalog for Genie (D-044: Lakehouse Sync, CDC Beta)
-
-- **Why:** the D-033 plan (registering the database as a UC catalog) failed, because the user lacks CREATE CATALOG on the metastore.
-- **Setup:** `tools/setup_lakebase_cdc.sh` streams the `workflow` schema's changes to `capm_research_copilot_catalog.research_workflow.lb_*_history`. The view `research.v_update_status` (`src/serve/update_status_view.sql`, daily-job task `publish_status_view`) takes the latest row per review, without draft text or notes.
-- **First attempt:** both tables were SKIPPED ("Does not have REPLICA IDENTITY FULL"). I set it in the DDL and recreated the config; both are now STREAMING.
-
-```
-update_reviews CDF_STATE_STREAMING
-review_events CDF_STATE_STREAMING
-```
-
-**Latency test:** `UPDATE … SET status = 'in_review'` on ZFNW in Lakebase was committed at 14:52:27. `v_update_status` showed `in_review` at 14:52:51, **about 24 seconds** later.
-
-**Status in UC (`SELECT status, count(*) FROM research.v_update_status GROUP BY 1`):**
-
-| status | reviews |
+| event_type | events |
 |---|---|
-| in_review | 2 |
-| new | 13 |
+| created | 29 |
+| note | 4 |
 
-(2 rows)
+## Constraints and grants in the database
 
-**Known limit (flagged for the Genie stage):** report dates are on the demo calendar (2026-10-29), but review timestamps are real time (2026-12-15). So `review_minutes` (draft ready to approval) is meaningful, while comparisons with `due_at` aren't, until the demo-reset step aligns the clock.
+| constraint_name | definition |
+|---|---|
+| update_reviews_approval_recorded | CHECK (((status <> 'approved'::text) OR ((approved_at IS NOT NULL) AND (approved_by IS NOT NULL)))) |
+| update_reviews_key | UNIQUE (ticker, fiscal_quarter) |
+| update_reviews_status | CHECK ((status = ANY (ARRAY['new'::text, 'in_review'::text, 'changes_requested'::text, 'approved'::text]))) |
+
+| grantee | table_name | privileges |
+|---|---|---|
+| <app-service-principal> | review_events | INSERT, SELECT |
+| <app-service-principal> | update_reviews | INSERT, SELECT, UPDATE |
+| databricks_gateway | review_events | SELECT |
+| databricks_gateway | update_reviews | SELECT |
+| databricks_reader_16407 | review_events | SELECT |
+| databricks_reader_16407 | update_reviews | SELECT |
+| databricks_superuser | review_events | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| databricks_superuser | update_reviews | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+## The same status in Unity Catalog (Lakehouse Sync, change feed)
+
+| fiscal_quarter | status | reviews |
+|---|---|---|
+| 2026Q2 | new | 14 |
+| 2026Q3 | new | 15 |

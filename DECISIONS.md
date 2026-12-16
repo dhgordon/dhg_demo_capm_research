@@ -410,3 +410,25 @@ Every decision made during the build: the decision, the options considered, and 
   - **Queue rank:** rule score plus tone points, as in D-040.
 - **Alternatives:** Streamlit (D-031); a CSS framework; your own design.
 - **Why:** [REWRITE IN YOUR WORDS]
+
+## D-047 — Orchestration: one job, triggered when a drop is complete
+- **Date:** 2026-12-15
+- **Decision:**
+  - **One Lakeflow Job,** `research_copilot_daily` (`resources/job.yml`), with 7 dependent tasks, `max_concurrent_runs: 1` and a queue.
+  - **Trigger:** file arrival on `raw_landing/_manifests/`, because manifests are written last in every drop.
+  - **Generate and evaluate once:** the AI task generates once per issuer × quarter × prompt version (`regenerate` forces new drafts), and evaluation runs once per quarter × prompt version, on the protocol's 2026Q3 only (`force_eval` forces a rerun). This keeps reruns safe and stops the evidence drifting.
+  - **Clean-state reset (approved):** `generate_data mode=generate`, a pipeline full refresh, and deleting the Lakebase test reviews.
+- **Alternatives:** a schedule; manual runs only.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-048 — One evidence generator from the live workspace
+- **Date:** 2026-12-15
+- **Decision:** `tools/generate_evidence.py` (Databricks SDK, the statement execution API, and psycopg with an OAuth credential) regenerates evidence 00b–10, HEADLINES and the README from the live workspace. It follows the prompt's numbering (01 pipeline, 02 data quality, 03 business results); the superseded old 01, 02, 03 and bundle_deploy files are removed. It makes small reversible live checks: switching personas and restoring P1 (06, 10), and one analyst note plus a sync-only run (07).
+- **Alternatives:** keep the per-stage scripts and their earlier outputs.
+- **Why:** [REWRITE IN YOUR WORDS]
+
+## D-049 — Headline figures
+- **Date:** 2026-12-15
+- **Decision:** six headlines, in this order: coverage (15 of 15 drafts), time (10 min 12 s from data landing to refreshed state, excluding model time), quality (8 of 8 planted problems; 31 of 32 reconciled), AI triage (top 3 = the planted issuers; the score alone achieves it), Genie (15 of 15), and money ($2.4M a year, **not yet verified**). They're computed live into evidence/HEADLINES.md. The wording was drafted by the AI.
+- **Alternatives:** the AI-quality figure (15 of 15 grounded; 295 of 296 numbers) was left out, because the protocol withholds the "accurate, sourced draft" claim.
+- **Why:** [REWRITE IN YOUR WORDS]

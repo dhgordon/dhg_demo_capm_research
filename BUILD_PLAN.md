@@ -170,7 +170,9 @@ tools/        evidence collectors (read run outputs, write evidence/*.md with re
 
 **Note:** this is **three jobs**, not one or two, because the access test must run under a different identity (`run_as`). It's kept as a separate small job.
 
-## 5. Orchestration: job `research_copilot_daily`
+## 5. Orchestration: job `research_copilot_daily` — built (D-047), evidence/09_orchestration.md
+> **As built:** `resources/job.yml`; trigger is file arrival on `raw_landing/_manifests/` (written last per drop); queue enabled; tasks `apply_policies` → `refresh_pipeline` → `apply_tags` + `ai_signals_and_drafts` → `evaluate_drafts` + `sync_lakebase` → `publish_status_view`. The table below is the original plan.
+
 
 - **Trigger:** file arrival on `/Volumes/capm_research_copilot_catalog/research/raw_landing/` (D-032). Manual runs are also allowed.
 - **Compute:** serverless, `performance_target: STANDARD`.

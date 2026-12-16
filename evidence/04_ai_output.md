@@ -1,18 +1,15 @@
-# Evidence 04 — GenAI output (2026Q3, prompt v2)
+# Evidence 04 — GenAI output (2026Q3, prompt v2), verbatim
 
-- **Model:** `databricks-gpt-5-4`, via `ai_query` with a strict JSON schema, temperature 0 and `failOnError => false`. Prompts are in `src/ai/prompts.py`.
-- **Sample:** the 3 planted issuers plus 1 in-line issuer flagged cautious.
-- **Inputs:** exactly as given to the model (timing rule, EVAL_PROTOCOL.md §4): the facts, the transcript ID and the news IDs before decision time.
-- **Rank:** comes from the explainable score (pipeline) plus a named tone component. The model never outputs a rank.
+Generated 2026-12-16 01:01:22 UTC by tools/generate_evidence.py from the live workspace.
 
-## ZDRV — queue rank 1 (score 34.9 = rule score 29.9 + tone points)
+Proves the GenAI step produced a tone flag and a sourced draft for each reporting issuer. It shows, verbatim, the outputs for the 3 planted issuers and 1 in-line issuer, with the exact facts given to the model. The rank comes from the score (03), never from the model.
 
-- **Score drivers:** ["eps_surprise (12.7 pts)","revenue_surprise (4.2 pts)","guidance_gap (8.0 pts)","margin_drop (5 pts)"]
-- **Tone:** **negative**. Evidence (verbatim): "This was a disappointing quarter, and our results came in below what we had expected and below what the investment community had anticipated.". Reason: Management explicitly described the quarter as disappointing, reported results below expectations, guided the next quarter well below consensus, and repeatedly said they could not confidently call a bottom or trough.
+## ZDRV (model databricks-gpt-5-4, prompt v2, generated 2026-12-15T19:28:40.042Z)
+
+- **Tone:** **negative**. Evidence quote: "This was a disappointing quarter, and our results came in below what we had expected and below what the investment community had anticipated.". Reason: Management explicitly described the quarter as disappointing, reported results below expectations, guided the next quarter well below consensus, and repeatedly said they could not confidently call a bottom or trough.
 - **Inputs:** transcript `T.ZDRV_2026Q3`, news ["N-000018","N-000017","N-000019","N-000015","N-000016","N-000013"]
 
-<details><summary>Facts given to the model</summary>
-
+Facts given:
 ```json
 {
  "F.report_date": "2026-10-29",
@@ -31,39 +28,106 @@
  "F.gross_margin_change_bps": -310.0
 }
 ```
-</details>
 
-### Draft (verbatim)
+Draft (verbatim JSON):
+```json
+{
+ "results_vs_consensus": [
+  {
+   "statement": "Revenue was $1,840.0 million versus consensus of $1,920.0 million, a surprise of -4.2%.",
+   "source_ids": [
+    "F.revenue_musd",
+    "F.consensus_revenue_musd",
+    "F.revenue_surprise_pct"
+   ]
+  },
+  {
+   "statement": "Diluted EPS was $0.62 versus consensus of $0.71, a surprise of -12.7%.",
+   "source_ids": [
+    "F.eps_diluted",
+    "F.consensus_eps",
+    "F.eps_surprise_pct"
+   ]
+  },
+  {
+   "statement": "Next-quarter revenue guidance was $1,748.0 million versus consensus of $1,900.0 million, a gap of -8.0%.",
+   "source_ids": [
+    "F.next_q_revenue_guidance_musd",
+    "F.consensus_next_q_revenue_musd",
+    "F.guidance_gap_pct"
+   ]
+  },
+  {
+   "statement": "Gross margin was 49.3%, down from 52.4% in the prior quarter, a change of -310.0 basis points.",
+   "source_ids": [
+    "F.gross_margin_pct",
+    "F.prev_gross_margin_pct",
+    "F.gross_margin_change_bps"
+   ]
+  }
+ ],
+ "risks": [
+  {
+   "risk": "Customer inventory digestion may continue through the fourth quarter, which likely keeps revenue under pressure near term.",
+   "basis": "likely_explanation",
+   "source_ids": [
+    "T.ZDRV_2026Q3",
+    "N-000018"
+   ]
+  },
+  {
+   "risk": "Gross margin may remain pressured while factory utilization stays below normal levels.",
+   "basis": "stated_fact",
+   "source_ids": [
+    "T.ZDRV_2026Q3",
+    "N-000019",
+    "F.gross_margin_pct",
+    "F.prev_gross_margin_pct",
+    "F.gross_margin_change_bps"
+   ]
+  },
+  {
+   "risk": "Management said it is not prepared to call a bottom or trough, which likely limits confidence in the near-term demand outlook.",
+   "basis": "likely_explanation",
+   "source_ids": [
+    "T.ZDRV_2026Q3"
+   ]
+  }
+ ],
+ "next_action": {
+  "action": "Ask management to clarify what specific indicators would support a more confident call on the bottom, including how it is tracking customer inventory levels, sell-through, and order rates.",
+  "rationale": "Management said it will not declare a turn until it sees consistent improvement in those measures and also said it is not prepared to call the fourth quarter the trough, so this clarification would likely help frame the near-term outlook before publishing.",
+  "source_ids": [
+   "T.ZDRV_2026Q3"
+  ]
+ },
+ "summary": "Dravmont Semiconductor reported a disappointing 2026Q3, with revenue of $1,840.0 million and diluted EPS of $0.62, both below consensus, while gross margin fell to 49.3% from 52.4% in the prior quarter. Management attributed the shortfall primarily to an inventory correction across core end markets and guided next-quarter revenue to $1,748.0 million versus consensus of $1,900.0 million. Management tone was negative and it said it could not confidently call a bottom or trough.",
+ "key_themes": [
+  {
+   "theme": "Inventory correction was the main driver of the miss.",
+   "quote": "The primary driver was an inventory correction across several of our core end markets.",
+   "source_id": "T.ZDRV_2026Q3"
+  },
+  {
+   "theme": "Management does not have confidence to call a bottom yet.",
+   "quote": "That said, we are not in a position to call the bottom with confidence today, and we are planning the business accordingly.",
+   "source_id": "T.ZDRV_2026Q3"
+  },
+  {
+   "theme": "The company is guiding cautiously because visibility remains limited.",
+   "quote": "We have chosen to be prudent rather than assume a recovery we cannot yet see in our backlog.",
+   "source_id": "T.ZDRV_2026Q3"
+  }
+ ]
+}
+```
 
-**Summary:** Dravmont Semiconductor reported a disappointing 2026Q3, with revenue of $1,840.0 million and diluted EPS of $0.62, both below consensus, while gross margin fell to 49.3% from 52.4% in the prior quarter. Management attributed the shortfall primarily to an inventory correction across core end markets and guided next-quarter revenue to $1,748.0 million versus consensus of $1,900.0 million. Management tone was negative and it said it could not confidently call a bottom or trough.
+## ZFNW (model databricks-gpt-5-4, prompt v2, generated 2026-12-15T19:28:40.042Z)
 
-**Results vs consensus:**
-- Revenue was $1,840.0 million versus consensus of $1,920.0 million, a surprise of -4.2%. _(sources: F.revenue_musd, F.consensus_revenue_musd, F.revenue_surprise_pct)_
-- Diluted EPS was $0.62 versus consensus of $0.71, a surprise of -12.7%. _(sources: F.eps_diluted, F.consensus_eps, F.eps_surprise_pct)_
-- Next-quarter revenue guidance was $1,748.0 million versus consensus of $1,900.0 million, a gap of -8.0%. _(sources: F.next_q_revenue_guidance_musd, F.consensus_next_q_revenue_musd, F.guidance_gap_pct)_
-- Gross margin was 49.3%, down from 52.4% in the prior quarter, a change of -310.0 basis points. _(sources: F.gross_margin_pct, F.prev_gross_margin_pct, F.gross_margin_change_bps)_
-
-**Key themes:**
-- **Inventory correction was the main driver of the miss.**: "The primary driver was an inventory correction across several of our core end markets." _(T.ZDRV_2026Q3)_
-- **Management does not have confidence to call a bottom yet.**: "That said, we are not in a position to call the bottom with confidence today, and we are planning the business accordingly." _(T.ZDRV_2026Q3)_
-- **The company is guiding cautiously because visibility remains limited.**: "We have chosen to be prudent rather than assume a recovery we cannot yet see in our backlog." _(T.ZDRV_2026Q3)_
-
-**Risks:**
-- [likely_explanation] Customer inventory digestion may continue through the fourth quarter, which likely keeps revenue under pressure near term. _(sources: T.ZDRV_2026Q3, N-000018)_
-- [stated_fact] Gross margin may remain pressured while factory utilization stays below normal levels. _(sources: T.ZDRV_2026Q3, N-000019, F.gross_margin_pct, F.prev_gross_margin_pct, F.gross_margin_change_bps)_
-- [likely_explanation] Management said it is not prepared to call a bottom or trough, which likely limits confidence in the near-term demand outlook. _(sources: T.ZDRV_2026Q3)_
-
-**Next action:** Ask management to clarify what specific indicators would support a more confident call on the bottom, including how it is tracking customer inventory levels, sell-through, and order rates.
-_Rationale:_ Management said it will not declare a turn until it sees consistent improvement in those measures and also said it is not prepared to call the fourth quarter the trough, so this clarification would likely help frame the near-term outlook before publishing. _(sources: T.ZDRV_2026Q3)_
-
-## ZFNW — queue rank 2 (score 31.0 = rule score 28.0 + tone points)
-
-- **Score drivers:** ["eps_surprise (16.4 pts)","credit_provisions (10 pts)"]
-- **Tone:** **cautious**. Evidence (verbatim): "We think the allowance is appropriate for what we know today, but I would not tell you the risk is behind us.". Reason: Management describes a difficult quarter with credit deterioration, elevated office-related charge-offs expected to continue for several quarters, and actions like pausing buybacks, which signals ongoing caution despite stability in the rest of the business.
+- **Tone:** **cautious**. Evidence quote: "We think the allowance is appropriate for what we know today, but I would not tell you the risk is behind us.". Reason: Management describes a difficult quarter with credit deterioration, elevated office-related charge-offs expected to continue for several quarters, and actions like pausing buybacks, which signals ongoing caution despite stability in the rest of the business.
 - **Inputs:** transcript `T.ZFNW_2026Q3`, news ["N-000159","N-000157","N-000158","N-000156","N-000155","N-000154"]
 
-<details><summary>Facts given to the model</summary>
-
+Facts given:
 ```json
 {
  "F.report_date": "2026-10-29",
@@ -84,39 +148,105 @@ _Rationale:_ Management said it will not declare a turn until it sees consistent
  "F.prev_nco_ratio_pct": 0.31
 }
 ```
-</details>
 
-### Draft (verbatim)
+Draft (verbatim JSON):
+```json
+{
+ "results_vs_consensus": [
+  {
+   "statement": "Revenue was $590.2 million versus consensus of $595.4 million, a revenue surprise of -0.9%.",
+   "source_ids": [
+    "F.revenue_musd",
+    "F.consensus_revenue_musd",
+    "F.revenue_surprise_pct"
+   ]
+  },
+  {
+   "statement": "Diluted EPS was $1.12 versus consensus of $1.34, an EPS surprise of -16.4%.",
+   "source_ids": [
+    "F.eps_diluted",
+    "F.consensus_eps",
+    "F.eps_surprise_pct"
+   ]
+  },
+  {
+   "statement": "Next-quarter revenue guidance was $601.9 million versus consensus of $597.9 million, a guidance gap of 0.7%.",
+   "source_ids": [
+    "F.next_q_revenue_guidance_musd",
+    "F.consensus_next_q_revenue_musd",
+    "F.guidance_gap_pct"
+   ]
+  },
+  {
+   "statement": "Provision for credit losses was $47.0 million versus $18.0 million in the prior quarter, while the net charge-off ratio rose to 0.78% from 0.31%, which likely helps explain the EPS miss.",
+   "source_ids": [
+    "F.provision_credit_losses_musd",
+    "F.prev_provision_musd",
+    "F.net_charge_off_ratio_pct",
+    "F.prev_nco_ratio_pct",
+    "T.ZFNW_2026Q3"
+   ]
+  }
+ ],
+ "risks": [
+  {
+   "risk": "Office-related credit costs may remain elevated for several quarters.",
+   "basis": "stated_fact",
+   "source_ids": [
+    "T.ZFNW_2026Q3"
+   ]
+  },
+  {
+   "risk": "Share repurchases are paused for now because management wants to preserve flexibility amid uncertainty in office.",
+   "basis": "stated_fact",
+   "source_ids": [
+    "T.ZFNW_2026Q3"
+   ]
+  },
+  {
+   "risk": "There is likely still risk around the remaining office portfolio because management said it will keep reassessing reserves every quarter and did not say the risk is behind it.",
+   "basis": "likely_explanation",
+   "source_ids": [
+    "T.ZFNW_2026Q3"
+   ]
+  }
+ ],
+ "next_action": {
+  "action": "Verify the reported revenue figure against the transcript and news before publishing.",
+  "rationale": "The FACTS list revenue of $590.2 million, while the transcript and one news item state $619.0 million, so the analyst should confirm which figure is correct before finalizing the update.",
+  "source_ids": [
+   "F.revenue_musd",
+   "T.ZFNW_2026Q3",
+   "N-000157"
+  ]
+ },
+ "summary": "Fenwarrow Bank reported a weaker quarter, with diluted EPS of $1.12 versus $1.34 consensus and revenue of $590.2 million versus $595.4 million consensus. Credit was the main issue, with provision for credit losses rising to $47.0 million from $18.0 million and the net charge-off ratio increasing to 0.78% from 0.31%, while management described the deterioration as concentrated in office commercial real estate. Despite that pressure, next-quarter revenue guidance of $601.9 million was above the $597.9 million consensus.",
+ "key_themes": [
+  {
+   "theme": "Credit deterioration was concentrated in office commercial real estate.",
+   "quote": "Nearly all of that deterioration came from one place: our commercial real estate office exposure.",
+   "source_id": "T.ZFNW_2026Q3"
+  },
+  {
+   "theme": "Management expects office charge-offs to stay elevated for a period.",
+   "quote": "Our guidance does not assume any material improvement in office credit, and we expect elevated, though moderating, charge-off activity in that segment over the next several quarters.",
+   "source_id": "T.ZFNW_2026Q3"
+  },
+  {
+   "theme": "Capital actions reflect caution around office uncertainty.",
+   "quote": "That said, given the uncertainty in office, we are pausing share repurchases for now.",
+   "source_id": "T.ZFNW_2026Q3"
+  }
+ ]
+}
+```
 
-**Summary:** Fenwarrow Bank reported a weaker quarter, with diluted EPS of $1.12 versus $1.34 consensus and revenue of $590.2 million versus $595.4 million consensus. Credit was the main issue, with provision for credit losses rising to $47.0 million from $18.0 million and the net charge-off ratio increasing to 0.78% from 0.31%, while management described the deterioration as concentrated in office commercial real estate. Despite that pressure, next-quarter revenue guidance of $601.9 million was above the $597.9 million consensus.
+## ZPRV (model databricks-gpt-5-4, prompt v2, generated 2026-12-15T19:28:40.042Z)
 
-**Results vs consensus:**
-- Revenue was $590.2 million versus consensus of $595.4 million, a revenue surprise of -0.9%. _(sources: F.revenue_musd, F.consensus_revenue_musd, F.revenue_surprise_pct)_
-- Diluted EPS was $1.12 versus consensus of $1.34, an EPS surprise of -16.4%. _(sources: F.eps_diluted, F.consensus_eps, F.eps_surprise_pct)_
-- Next-quarter revenue guidance was $601.9 million versus consensus of $597.9 million, a guidance gap of 0.7%. _(sources: F.next_q_revenue_guidance_musd, F.consensus_next_q_revenue_musd, F.guidance_gap_pct)_
-- Provision for credit losses was $47.0 million versus $18.0 million in the prior quarter, while the net charge-off ratio rose to 0.78% from 0.31%, which likely helps explain the EPS miss. _(sources: F.provision_credit_losses_musd, F.prev_provision_musd, F.net_charge_off_ratio_pct, F.prev_nco_ratio_pct, T.ZFNW_2026Q3)_
-
-**Key themes:**
-- **Credit deterioration was concentrated in office commercial real estate.**: "Nearly all of that deterioration came from one place: our commercial real estate office exposure." _(T.ZFNW_2026Q3)_
-- **Management expects office charge-offs to stay elevated for a period.**: "Our guidance does not assume any material improvement in office credit, and we expect elevated, though moderating, charge-off activity in that segment over the next several quarters." _(T.ZFNW_2026Q3)_
-- **Capital actions reflect caution around office uncertainty.**: "That said, given the uncertainty in office, we are pausing share repurchases for now." _(T.ZFNW_2026Q3)_
-
-**Risks:**
-- [stated_fact] Office-related credit costs may remain elevated for several quarters. _(sources: T.ZFNW_2026Q3)_
-- [stated_fact] Share repurchases are paused for now because management wants to preserve flexibility amid uncertainty in office. _(sources: T.ZFNW_2026Q3)_
-- [likely_explanation] There is likely still risk around the remaining office portfolio because management said it will keep reassessing reserves every quarter and did not say the risk is behind it. _(sources: T.ZFNW_2026Q3)_
-
-**Next action:** Verify the reported revenue figure against the transcript and news before publishing.
-_Rationale:_ The FACTS list revenue of $590.2 million, while the transcript and one news item state $619.0 million, so the analyst should confirm which figure is correct before finalizing the update. _(sources: F.revenue_musd, T.ZFNW_2026Q3, N-000157)_
-
-## ZPRV — queue rank 3 (score 19.5 = rule score 16.5 + tone points)
-
-- **Score drivers:** ["eps_surprise (10.0 pts)","inventory_build (5 pts)"]
-- **Tone:** **cautious**. Evidence (verbatim): "At the same time, comparable sales have slowed heading into the holiday season, inventory is higher than we'd like, and our outlook reflects that caution.". Reason: Management acknowledged solid quarterly results but repeatedly emphasized slowing sales trends, elevated inventory, and a conservative holiday outlook.
+- **Tone:** **cautious**. Evidence quote: "At the same time, comparable sales have slowed heading into the holiday season, inventory is higher than we'd like, and our outlook reflects that caution.". Reason: Management acknowledged solid quarterly results but repeatedly emphasized slowing sales trends, elevated inventory, and a conservative holiday outlook.
 - **Inputs:** transcript `T.ZPRV_2026Q3`, news ["N-000259","N-000258","N-000257","N-000255","N-000256","N-000253"]
 
-<details><summary>Facts given to the model</summary>
-
+Facts given:
 ```json
 {
  "F.report_date": "2026-10-29",
@@ -138,39 +268,114 @@ _Rationale:_ The FACTS list revenue of $590.2 million, while the transcript and 
  "F.inventory_yoy_pct": 22.0
 }
 ```
-</details>
 
-### Draft (verbatim)
+Draft (verbatim JSON):
+```json
+{
+ "results_vs_consensus": [
+  {
+   "statement": "Revenue was $1863.0 million versus consensus of $1853.8 million, a 0.5% revenue surprise.",
+   "source_ids": [
+    "F.revenue_musd",
+    "F.consensus_revenue_musd",
+    "F.revenue_surprise_pct"
+   ]
+  },
+  {
+   "statement": "Diluted EPS was $0.88 versus consensus of $0.8, a 10.0% EPS surprise.",
+   "source_ids": [
+    "F.eps_diluted",
+    "F.consensus_eps",
+    "F.eps_surprise_pct"
+   ]
+  },
+  {
+   "statement": "Next-quarter revenue guidance was $1865.7 million versus consensus of $1884.6 million, a guidance gap of -1.0%.",
+   "source_ids": [
+    "F.next_q_revenue_guidance_musd",
+    "F.consensus_next_q_revenue_musd",
+    "F.guidance_gap_pct"
+   ]
+  },
+  {
+   "statement": "Gross margin was 37.2% versus 37.1% in the prior period, while comparable sales growth was 1.2% versus 4.1% in the prior quarter.",
+   "source_ids": [
+    "F.gross_margin_pct",
+    "F.prev_gross_margin_pct",
+    "F.gross_margin_change_bps",
+    "F.comparable_sales_growth_pct",
+    "F.prev_comparable_sales_pct"
+   ]
+  }
+ ],
+ "risks": [
+  {
+   "risk": "Inventory was up 22.0% while comparable sales growth was 1.2%, which could raise markdown risk if demand remains soft.",
+   "basis": "likely_explanation",
+   "source_ids": [
+    "F.inventory_yoy_pct",
+    "F.comparable_sales_growth_pct",
+    "N-000258",
+    "T.ZPRV_2026Q3"
+   ]
+  },
+  {
+   "risk": "Management's cautious tone and below-consensus next-quarter revenue guidance suggest less room for error in the holiday quarter.",
+   "basis": "likely_explanation",
+   "source_ids": [
+    "F.next_q_revenue_guidance_musd",
+    "F.consensus_next_q_revenue_musd",
+    "N-000259",
+    "T.ZPRV_2026Q3"
+   ]
+  },
+  {
+   "risk": "Comparable sales growth slowed to 1.2% from 4.1% in the prior quarter.",
+   "basis": "stated_fact",
+   "source_ids": [
+    "F.comparable_sales_growth_pct",
+    "F.prev_comparable_sales_pct",
+    "T.ZPRV_2026Q3"
+   ]
+  }
+ ],
+ "next_action": {
+  "action": "Ask management to reconcile the inventory build with the planned use of targeted markdowns and confirm how much of next-quarter guidance already assumes clearance activity.",
+  "rationale": "This would help the analyst assess whether the inventory position is likely to pressure margins or revenue beyond what is already embedded in the outlook.",
+  "source_ids": [
+   "F.inventory_yoy_pct",
+   "F.next_q_revenue_guidance_musd",
+   "T.ZPRV_2026Q3",
+   "N-000258"
+  ]
+ },
+ "summary": "Pruvelle Beauty reported 2026Q3 revenue of $1863.0 million and diluted EPS of $0.88, both ahead of consensus, while gross margin was 37.2%. The quarter also showed slower comparable sales growth of 1.2% versus 4.1% in the prior quarter and inventory growth of 22.0%, and management's tone was cautious as next-quarter revenue guidance of $1865.7 million came in below the $1884.6 million consensus. Management likely framed the outlook conservatively because sales trends slowed into the quarter end and inventory remained elevated.",
+ "key_themes": [
+  {
+   "theme": "Sales momentum slowed into the holiday setup.",
+   "quote": "Comparable sales grew 1.2% in the quarter, a clear slowdown from 4.1% in the second quarter. The deceleration built through the period, and it has continued into the early weeks of the fourth quarter.",
+   "source_id": "T.ZPRV_2026Q3"
+  },
+  {
+   "theme": "Inventory is elevated and partly reflects weaker-than-planned sales.",
+   "quote": "Part of it, frankly, reflects sales coming in below the plans we set when those orders were placed.",
+   "source_id": "T.ZPRV_2026Q3"
+  },
+  {
+   "theme": "Management is taking a conservative stance on the next quarter.",
+   "quote": "We would rather plan conservatively and be positioned to respond than chase a recovery we can't yet see in the data.",
+   "source_id": "T.ZPRV_2026Q3"
+  }
+ ]
+}
+```
 
-**Summary:** Pruvelle Beauty reported 2026Q3 revenue of $1863.0 million and diluted EPS of $0.88, both ahead of consensus, while gross margin was 37.2%. The quarter also showed slower comparable sales growth of 1.2% versus 4.1% in the prior quarter and inventory growth of 22.0%, and management's tone was cautious as next-quarter revenue guidance of $1865.7 million came in below the $1884.6 million consensus. Management likely framed the outlook conservatively because sales trends slowed into the quarter end and inventory remained elevated.
+## ZQRL (model databricks-gpt-5-4, prompt v2, generated 2026-12-15T19:28:40.042Z)
 
-**Results vs consensus:**
-- Revenue was $1863.0 million versus consensus of $1853.8 million, a 0.5% revenue surprise. _(sources: F.revenue_musd, F.consensus_revenue_musd, F.revenue_surprise_pct)_
-- Diluted EPS was $0.88 versus consensus of $0.8, a 10.0% EPS surprise. _(sources: F.eps_diluted, F.consensus_eps, F.eps_surprise_pct)_
-- Next-quarter revenue guidance was $1865.7 million versus consensus of $1884.6 million, a guidance gap of -1.0%. _(sources: F.next_q_revenue_guidance_musd, F.consensus_next_q_revenue_musd, F.guidance_gap_pct)_
-- Gross margin was 37.2% versus 37.1% in the prior period, while comparable sales growth was 1.2% versus 4.1% in the prior quarter. _(sources: F.gross_margin_pct, F.prev_gross_margin_pct, F.gross_margin_change_bps, F.comparable_sales_growth_pct, F.prev_comparable_sales_pct)_
-
-**Key themes:**
-- **Sales momentum slowed into the holiday setup.**: "Comparable sales grew 1.2% in the quarter, a clear slowdown from 4.1% in the second quarter. The deceleration built through the period, and it has continued into the early weeks of the fourth quarter." _(T.ZPRV_2026Q3)_
-- **Inventory is elevated and partly reflects weaker-than-planned sales.**: "Part of it, frankly, reflects sales coming in below the plans we set when those orders were placed." _(T.ZPRV_2026Q3)_
-- **Management is taking a conservative stance on the next quarter.**: "We would rather plan conservatively and be positioned to respond than chase a recovery we can't yet see in the data." _(T.ZPRV_2026Q3)_
-
-**Risks:**
-- [likely_explanation] Inventory was up 22.0% while comparable sales growth was 1.2%, which could raise markdown risk if demand remains soft. _(sources: F.inventory_yoy_pct, F.comparable_sales_growth_pct, N-000258, T.ZPRV_2026Q3)_
-- [likely_explanation] Management's cautious tone and below-consensus next-quarter revenue guidance suggest less room for error in the holiday quarter. _(sources: F.next_q_revenue_guidance_musd, F.consensus_next_q_revenue_musd, N-000259, T.ZPRV_2026Q3)_
-- [stated_fact] Comparable sales growth slowed to 1.2% from 4.1% in the prior quarter. _(sources: F.comparable_sales_growth_pct, F.prev_comparable_sales_pct, T.ZPRV_2026Q3)_
-
-**Next action:** Ask management to reconcile the inventory build with the planned use of targeted markdowns and confirm how much of next-quarter guidance already assumes clearance activity.
-_Rationale:_ This would help the analyst assess whether the inventory position is likely to pressure margins or revenue beyond what is already embedded in the outlook. _(sources: F.inventory_yoy_pct, F.next_q_revenue_guidance_musd, T.ZPRV_2026Q3, N-000258)_
-
-## ZQRL — queue rank 4 (score 6.1 = rule score 3.1 + tone points)
-
-- **Score drivers:** []
-- **Tone:** **cautious**. Evidence (verbatim): "The guidance reflects a measured view of the holiday consumer, a shift in the promotional calendar, and our intention to protect margin rather than chase volume through deeper discounting.". Reason: Management described the quarter as steady, but their below-consensus fourth quarter guidance and emphasis on a measured holiday outlook and conservative planning signal caution about near-term demand and promotions.
+- **Tone:** **cautious**. Evidence quote: "The guidance reflects a measured view of the holiday consumer, a shift in the promotional calendar, and our intention to protect margin rather than chase volume through deeper discounting.". Reason: Management described the quarter as steady, but their below-consensus fourth quarter guidance and emphasis on a measured holiday outlook and conservative planning signal caution about near-term demand and promotions.
 - **Inputs:** transcript `T.ZQRL_2026Q3`, news ["N-000297","N-000298","N-000299","N-000296","N-000295","N-000294"]
 
-<details><summary>Facts given to the model</summary>
-
+Facts given:
 ```json
 {
  "F.report_date": "2026-11-06",
@@ -192,26 +397,95 @@ _Rationale:_ This would help the analyst assess whether the inventory position i
  "F.inventory_yoy_pct": 6.4
 }
 ```
-</details>
 
-### Draft (verbatim)
+Draft (verbatim JSON):
+```json
+{
+ "results_vs_consensus": [
+  {
+   "statement": "Revenue was 779.5, above consensus revenue of 771.9, a revenue surprise of 1.0%.",
+   "source_ids": [
+    "F.revenue_musd",
+    "F.consensus_revenue_musd",
+    "F.revenue_surprise_pct"
+   ]
+  },
+  {
+   "statement": "Diluted EPS was 0.89, below consensus EPS of 0.9, an EPS surprise of -1.1%.",
+   "source_ids": [
+    "F.eps_diluted",
+    "F.consensus_eps",
+    "F.eps_surprise_pct"
+   ]
+  },
+  {
+   "statement": "Next-quarter revenue guidance was 799.2 versus consensus of 791.4, a guidance gap of 1.0%.",
+   "source_ids": [
+    "F.next_q_revenue_guidance_musd",
+    "F.consensus_next_q_revenue_musd",
+    "F.guidance_gap_pct"
+   ]
+  },
+  {
+   "statement": "Gross margin was 36.0% versus 35.8% in the prior period, up 20.0 bps.",
+   "source_ids": [
+    "F.gross_margin_pct",
+    "F.prev_gross_margin_pct",
+    "F.gross_margin_change_bps"
+   ]
+  }
+ ],
+ "risks": [
+  {
+   "risk": "Inventory was up 6.4% year over year, which could raise execution risk if holiday demand or sell-through is weaker than planned.",
+   "basis": "likely_explanation",
+   "source_ids": [
+    "F.inventory_yoy_pct",
+    "T.ZQRL_2026Q3"
+   ]
+  },
+  {
+   "risk": "Management tone was cautious, with emphasis on a measured holiday outlook and conservative planning, which likely signals near-term demand and promotional uncertainty.",
+   "basis": "stated_fact",
+   "source_ids": [
+    "T.ZQRL_2026Q3"
+   ]
+  }
+ ],
+ "next_action": {
+  "action": "Verify the apparent mismatch between the FACTS and the transcript/news on reported revenue, EPS, gross margin, comparable sales, inventory growth, and next-quarter guidance before publishing.",
+  "rationale": "The FACTS differ from the transcript and news on several core reported figures, so the analyst should confirm which dataset is correct to avoid publishing an inconsistent issuer update.",
+  "source_ids": [
+   "F.revenue_musd",
+   "F.eps_diluted",
+   "F.gross_margin_pct",
+   "F.comparable_sales_growth_pct",
+   "F.inventory_yoy_pct",
+   "F.next_q_revenue_guidance_musd",
+   "T.ZQRL_2026Q3",
+   "N-000297",
+   "N-000298",
+   "N-000299"
+  ]
+ },
+ "summary": "Quorlane Apparel reported 2026Q3 revenue of 779.5, ahead of consensus, while diluted EPS of 0.89 was slightly below consensus. Gross margin improved to 36.0% from 35.8%, and comparable sales growth was 2.0%, while management commentary pointed to a steady quarter and a cautious holiday planning stance.",
+ "key_themes": [
+  {
+   "theme": "Steady quarter and broadly in-line execution",
+   "quote": "Overall, this was a steady quarter that came in broadly in line with our expectations.",
+   "source_id": "T.ZQRL_2026Q3"
+  },
+  {
+   "theme": "Conservative holiday planning and pricing discipline",
+   "quote": "We would rather plan conservatively and execute well.",
+   "source_id": "T.ZQRL_2026Q3"
+  },
+  {
+   "theme": "Inventory positioning was intentional",
+   "quote": "That is above our sales growth, and it was intentional.",
+   "source_id": "T.ZQRL_2026Q3"
+  }
+ ]
+}
+```
 
-**Summary:** Quorlane Apparel reported 2026Q3 revenue of 779.5, ahead of consensus, while diluted EPS of 0.89 was slightly below consensus. Gross margin improved to 36.0% from 35.8%, and comparable sales growth was 2.0%, while management commentary pointed to a steady quarter and a cautious holiday planning stance.
-
-**Results vs consensus:**
-- Revenue was 779.5, above consensus revenue of 771.9, a revenue surprise of 1.0%. _(sources: F.revenue_musd, F.consensus_revenue_musd, F.revenue_surprise_pct)_
-- Diluted EPS was 0.89, below consensus EPS of 0.9, an EPS surprise of -1.1%. _(sources: F.eps_diluted, F.consensus_eps, F.eps_surprise_pct)_
-- Next-quarter revenue guidance was 799.2 versus consensus of 791.4, a guidance gap of 1.0%. _(sources: F.next_q_revenue_guidance_musd, F.consensus_next_q_revenue_musd, F.guidance_gap_pct)_
-- Gross margin was 36.0% versus 35.8% in the prior period, up 20.0 bps. _(sources: F.gross_margin_pct, F.prev_gross_margin_pct, F.gross_margin_change_bps)_
-
-**Key themes:**
-- **Steady quarter and broadly in-line execution**: "Overall, this was a steady quarter that came in broadly in line with our expectations." _(T.ZQRL_2026Q3)_
-- **Conservative holiday planning and pricing discipline**: "We would rather plan conservatively and execute well." _(T.ZQRL_2026Q3)_
-- **Inventory positioning was intentional**: "That is above our sales growth, and it was intentional." _(T.ZQRL_2026Q3)_
-
-**Risks:**
-- [likely_explanation] Inventory was up 6.4% year over year, which could raise execution risk if holiday demand or sell-through is weaker than planned. _(sources: F.inventory_yoy_pct, T.ZQRL_2026Q3)_
-- [stated_fact] Management tone was cautious, with emphasis on a measured holiday outlook and conservative planning, which likely signals near-term demand and promotional uncertainty. _(sources: T.ZQRL_2026Q3)_
-
-**Next action:** Verify the apparent mismatch between the FACTS and the transcript/news on reported revenue, EPS, gross margin, comparable sales, inventory growth, and next-quarter guidance before publishing.
-_Rationale:_ The FACTS differ from the transcript and news on several core reported figures, so the analyst should confirm which dataset is correct to avoid publishing an inconsistent issuer update. _(sources: F.revenue_musd, F.eps_diluted, F.gross_margin_pct, F.comparable_sales_growth_pct, F.inventory_yoy_pct, F.next_q_revenue_guidance_musd, T.ZQRL_2026Q3, N-000297, N-000298, N-000299)_
