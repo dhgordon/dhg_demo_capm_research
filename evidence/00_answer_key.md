@@ -1,7 +1,7 @@
 # Evidence 00 — Answer key: planted findings
 
 - **Written:** 2026-12-15 (D-036). Every planted item is selected by a fixed list in `src/data/generate.py` (constants `F1_`–`F8_`, `PLANTED_*`) or by the fixed seed 20261215, so counts are the same on every run.
-- **Verification:** `tools/verify_landing.py` recomputes every count below **from the exported files** and compares it with this key. Latest result: **all match** (output in evidence/01_file_inventory.md).
+- **Verification:** `tools/verify_landing.py` recomputes every count below **from the exported files** and compares it with this key. Result at design time: **all match**. That output was in `evidence/01_file_inventory.md`, which the evidence generator replaced (D-048); it remains in git history (commit dc661c7). The final run recounts the same findings from the tables in [evidence/02](02_data_quality.md).
 - **Volume:** `capm_research_copilot_catalog.research.raw_landing`. Periods 2024Q4–2026Q2 are live; 2026Q3 is held back in `_holdback/` until released.
 
 ## Data-quality findings the pipeline must catch

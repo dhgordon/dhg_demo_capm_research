@@ -31,7 +31,7 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
    writes gold_issuer_signals (tone flag + quote)  →  gold_update_drafts (sourced draft)
         │
         ▼
- job task evaluate_drafts  →  research.eval_results (+ evidence/eval_results.md)
+ job task evaluate_drafts  →  research.eval_results (+ evidence/05_ai_evaluation.md)
         │
         ▼
  gold_coverage_queue (view: surprise + signals + draft status, ranked)
@@ -56,7 +56,7 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **In:** files in `raw_landing`. **Out:** `research.bronze_*`, `research.silver_*`, `research.quarantine_records`, `research.gold_earnings_surprise`.
 - **Features:** Lakeflow Spark Declarative Pipelines (SQL, serverless), Auto Loader (`read_files` streaming), expectations (`ON VIOLATION DROP ROW` for quarantine paths, warn-only expectations, `FAIL UPDATE` for schema or empty-file failures), and materialized views for gold.
 - **Verify:** after the run, count the rows in each table, and check that `quarantine_records` holds exactly the 4 unknown-ticker rows and the 1 missing-EPS row, and that silver financials has no duplicates (120 rows). Rerun the pipeline and confirm the counts don't change.
-- **Evidence:** `evidence/03_pipeline_run.md` (expectation metrics from the event log, plus the count queries). **Built (D-037):** bronze streaming tables; silver, quarantine, reconciliation and gold as materialized views, so every rerun is fully idempotent.
+- **Evidence:** `evidence/01_pipeline_run.md` and `evidence/02_data_quality.md` (expectation metrics from the event log, plus the count queries). **Built (D-037):** bronze streaming tables; silver, quarantine, reconciliation and gold as materialized views, so every rerun is fully idempotent.
 
 ### 2.2 Unity Catalog (governance) — built (D-039), evidence/06_governance.md
 > **As built:** entitlements table plus policy functions (governance.sql, run before the pipeline). The people-facing MV `gold_coverage_results` carries the sector row filter and masks. Tags follow the workspace tag policy. Groups were replaced by entitlement rows. The access test ran as `sp-research-reader` in four phases. The text below is the original plan.
@@ -75,7 +75,7 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
   3. Silver is denied.
   4. Quarantine is denied.
   It also runs one lineage query from source file to draft.
-- **Evidence:** `evidence/access_test.md`, `evidence/lineage.md`.
+- **Evidence:** `evidence/06_governance.md` (access test and lineage).
 
 ### 2.3 GenAI (the intelligent step) — built (D-040–D-042), evidence/04_ai_output.md and 05_ai_evaluation.md
 > **As built:** score components stored in gold; job task `ai_signals_and_drafts` (databricks-gpt-5-4, strict JSON, temperature 0) writes `gold_issuer_signals`, `gold_update_drafts` and `ai_inputs`, plus the view `gold_coverage_queue`; job task `evaluate_drafts` (MLflow 3, 4 Guidelines judges on databricks-claude-opus-5-5) writes `eval_results` and `eval_judgments`. The text below is the original plan.
@@ -88,7 +88,7 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **Features:** `ai_query` with structured JSON output in SQL; a `MERGE` keyed on issuer and quarter so reruns don't duplicate; the model as a bundle variable `draft_model`.
 - **Rule score** (in `gold_earnings_surprise`): |EPS surprise|, |revenue surprise|, the gap between guidance and consensus, plus sector flags (margin change, credit-provision change, inventory growth). The reasons are kept as text.
 - **Verify:** task `evaluate_drafts` runs EVAL_PROTOCOL.md M1–M6: the automatic checks plus `mlflow.genai.evaluate` judges.
-- **Evidence:** `evidence/eval_results.md`, `evidence/ai_samples.md` (the three planted drafts in full).
+- **Evidence:** `evidence/05_ai_evaluation.md`, `evidence/04_ai_output.md` (the three planted drafts in full).
 
 ### 2.4 Lakebase (operational serving) — built (D-043), evidence/07_lakebase.md
 > **As built:** `workflow.update_reviews` plus `workflow.review_events` (trigger), refreshed by the job task `sync_lakebase` (upsert of machine columns only). Synced tables were not used. Exposed to UC through Lakehouse Sync (CDC, Beta) and the view `research.v_update_status` (D-044), because the catalog registration failed (no CREATE CATALOG). The text below is the original plan.
@@ -98,7 +98,7 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **Out (written by the app):** `update_reviews`, one row per issuer and quarter, with status, edited text and timestamps `draft_ready_at`, `first_edit_at`, `approved_at`; and `review_events`, an append-only audit log.
 - **Features:** a Lakebase Autoscaling project (`research-workbench`, already created), synced tables (triggered), Postgres tables, and exposure back into Unity Catalog through the view `research.v_update_status`.
 - **Verify:** compare row counts in the synced tables with gold. A scripted approve of one draft through the app's data layer changes the status in Postgres, the change shows in `v_update_status`, and Genie returns it.
-- **Evidence:** `evidence/lakebase.md`.
+- **Evidence:** `evidence/07_lakebase.md`.
 
 ### 2.5 Genie agent — built (D-045), evidence/08_genie.md
 > **As built:** space "Research Coverage (synthetic)" over `gold_coverage_results` plus the governed `v_update_status`; 15 benchmarks, 15/15 matching via the Conversation API. The text below is the original plan.
@@ -107,7 +107,7 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
 - **In:** `gold_earnings_surprise`, `gold_issuer_signals`, `gold_coverage_queue`, `v_update_status`.
 - **Features:** a Genie space with table comments, instructions (definitions of surprise, "late", sectors), 5 example SQL queries and trusted questions.
 - **Verify:** 6 benchmark questions through the Conversation API. For example: "Which issuers missed EPS consensus by more than 5% in 2026Q3?", "Which misses have no approved update?", "Median time from release to approved update?" Each generated SQL and answer is compared with the expected answer.
-- **Evidence:** `evidence/genie_answers.md`.
+- **Evidence:** `evidence/08_genie.md`.
 
 ### 2.6 Databricks App — built (D-046), evidence/10_app.md
 > **As built:** FastAPI with uvicorn (not Streamlit); user-token reads; Lakebase writes through the app service principal with app-enforced rules. The text below is the original plan.
@@ -120,7 +120,7 @@ Everything lives in `capm_research_copilot_catalog.research` (below, `research.`
   4. **Coverage status:** time to approval, and late updates.
 - **Features:** Databricks Apps (Streamlit), with app resources for the SQL warehouse, the Lakebase database and the Genie space, and the app service principal with least-privilege grants.
 - **Verify:** check the app's deploy status, look for errors in the app logs, then do a scripted run of the click-path. Confirm the resulting Lakebase rows.
-- **Evidence:** `evidence/app.md` (deploy output, a log excerpt, before and after rows).
+- **Evidence:** `evidence/10_app.md` (deploy output, a log excerpt, before and after rows).
 
 ## 3. Tables
 

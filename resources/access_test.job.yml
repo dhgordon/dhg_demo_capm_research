@@ -5,7 +5,6 @@ resources:
       description: Non-admin access test for the governance stage (D-026, D-039). Read-only queries; records status and sizes only.
       tags:
         project: capm-research-copilot
-        aidevkit_project: ai-dev-kit
       performance_target: STANDARD
       max_concurrent_runs: 1
       run_as:

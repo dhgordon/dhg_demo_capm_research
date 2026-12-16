@@ -1,4 +1,6 @@
-"""Write evidence/09_orchestration.md (D-047): runs, trigger type, task states, durations, each task's exit value
+"""SUPERSEDED by tools/generate_evidence.py (D-048). Kept for the build history; its output is not the final-run evidence.
+
+Write evidence/09_orchestration.md (D-047): runs, trigger type, task states, durations, each task's exit value
 (the RUN_SUMMARY line a task prints, from the Jobs API run output), and a cross-check of numbers across gold,
 Lakebase, the governed UC view, Genie and the app.
 Usage: python3 -I tools/collect_orchestration_evidence.py --profile <p> --runs <id,id,...> [--notes <file>]

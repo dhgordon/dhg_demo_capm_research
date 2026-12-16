@@ -5,7 +5,6 @@ resources:
       description: "One connected run (D-047): policies, pipeline, tags, AI tone and drafts, evaluation, Lakebase sync, governed status view. Triggered when a drop is complete (its manifests land last)."
       tags:
         project: capm-research-copilot
-        aidevkit_project: ai-dev-kit
       # STANDARD: batch refresh, no tight deadline.
       performance_target: STANDARD
       max_concurrent_runs: 1

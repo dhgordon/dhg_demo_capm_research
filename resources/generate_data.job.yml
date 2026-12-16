@@ -7,7 +7,6 @@ resources:
         to the raw_landing volume. mode=release copies the held-back 2026Q3 into the live folders for the demo (D-035).
       tags:
         project: capm-research-copilot
-        aidevkit_project: ai-dev-kit
       # STANDARD: one-off batch, nobody waits on it with a deadline.
       performance_target: STANDARD
       max_concurrent_runs: 1

@@ -24,3 +24,8 @@ venv/
 node_modules/
 dist/
 .DS_Store
+
+# Editor backups
+*.prev
+*~
+*.bak

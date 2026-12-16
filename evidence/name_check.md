@@ -32,36 +32,38 @@ The tickers first proposed for the rejected issuer names (ZQLM, ZVTR, ZKLM, ZHLV
 
 ## Web check — 28 candidates
 
+The web result is recorded as a category only. Descriptions of, and links to, the third-party businesses found were removed from this file on 2026-12-16.
+
 | # | Name | Web result | Verdict |
 |---|---|---|---|
-| 1 | Corvane | Active market-research software company; UK and Danish firms ([corvane.com](https://corvane.com/company)) | Reject |
-| 2 | Quillmere | Small active Minnesota company ([record](https://statsnet.co/en/companies/us_mn/10495897862434)) | Reject |
-| 3 | Vantrel | Several active companies ([vantrelholdings.com](https://vantrelholdings.com/)) | Reject |
-| 4 | Orrisbay | Dissolved UK company only ([UK register](https://find-and-update.company-information.service.gov.uk/officers/ALAPhDqcstEssoZ1bvtdIc8Qg3Y/appointments?page=3)) | **Accept** |
-| 5 | Kelmara | Online retailer and other companies ([kelmara.com](https://kelmara.com/)) | Reject |
-| 6 | Dravmont | No results (near matches only: Dravont, Dravlon) | **Accept** |
-| 7 | Halvora | Home-décor brand and other companies ([halvorabrand.com](https://halvorabrand.com/)) | Reject |
-| 8 | Pellingford | UK property company ([UK register](https://find-and-update.company-information.service.gov.uk/company/05149099)) | Reject |
-| 9 | Ostrewick | Historical place-name spelling only | **Accept** |
-| 10 | Carrowmede | Fictional uses only ([handbook](https://julianrsterling.com/ach-payments/)) | **Accept** |
-| 11 | Velsted | UK registered company | Reject |
-| 12 | Marlowfen | Fictional demo uses only ([example](https://kineticwebbuilders.com/case-studies/marlowfen)) | **Accept** |
-| 13 | Tibbercraft | No results (near matches only: game projects) | **Accept** |
-| 14 | Ennisdale | Two UK companies ([UK register](https://find-and-update.company-information.service.gov.uk/company/01607012)) | Reject |
-| 15 | Quorlane | Fictional demo mention only ([alludium.ai](https://www.alludium.ai/)) | **Accept** |
-| 16 | Wrenlowe | US trademark application ([record](https://trademarks.justia.com/502/67/wrenlowe-50267193.html)) | Reject |
-| 17 | Ulvenhart | Active Dutch hospitality venue ([record](https://companyinfo.nl/organisatieprofiel/exploitatie-van-hotels-geen-hotel-restaurants-pensions-en-conferentie-oorden/t-ulvenhart-b-v-ulvenhout-ac-18090222-000016972783)) | Reject |
-| 18 | Tessaroy | Online username only, no company | **Accept** |
-| 19 | Kestrovane | Bicycle shop ([site](https://kestrovane-bikes.quillano.com/)) | Reject |
-| 20 | Varnoch | No results (near match only: Varnock) | **Accept** |
-| 21 | Pruvelle | No results (near matches only: Purvelle, Primvelle) | **Accept** |
-| 22 | Brinnoway | No results (near match only: Brinwave) | **Accept** |
+| 1 | Corvane | An active company exists | Reject |
+| 2 | Quillmere | An active company exists | Reject |
+| 3 | Vantrel | Active companies exist | Reject |
+| 4 | Orrisbay | A dissolved company only | **Accept** |
+| 5 | Kelmara | Active companies exist | Reject |
+| 6 | Dravmont | No results (near matches only) | **Accept** |
+| 7 | Halvora | An active brand and companies exist | Reject |
+| 8 | Pellingford | An active company exists | Reject |
+| 9 | Ostrewick | A historical place-name spelling only | **Accept** |
+| 10 | Carrowmede | Fictional uses only | **Accept** |
+| 11 | Velsted | A registered company exists | Reject |
+| 12 | Marlowfen | Fictional demo uses only | **Accept** |
+| 13 | Tibbercraft | No results (near matches only) | **Accept** |
+| 14 | Ennisdale | Active companies exist | Reject |
+| 15 | Quorlane | A fictional demo mention only | **Accept** |
+| 16 | Wrenlowe | A trademark application exists | Reject |
+| 17 | Ulvenhart | An active business exists | Reject |
+| 18 | Tessaroy | An online username only, no company | **Accept** |
+| 19 | Kestrovane | An active business exists | Reject |
+| 20 | Varnoch | No results (near matches only) | **Accept** |
+| 21 | Pruvelle | No results (near matches only) | **Accept** |
+| 22 | Brinnoway | No results (near matches only) | **Accept** |
 | 23 | Hollinvarre | No results | **Accept** |
-| 24 | Yarrowcleft | Fictional demo use only ([site](https://www.selfconstruct.app/outdoor-living-software/)) | **Accept** |
-| 25 | Quendrill | Fictional character only ([wiki](https://www.perrypedia.de/wiki/Quendrill_Bee)) | **Accept** |
-| 26 | Morthaven | Indie game developer and LARP group ([itch.io](https://morthaven.itch.io/)) | Reject |
+| 24 | Yarrowcleft | A fictional demo use only | **Accept** |
+| 25 | Quendrill | A fictional character only | **Accept** |
+| 26 | Morthaven | An active business and a group use it | Reject |
 | 27 | Fenwarrow | No results | **Accept** |
-| 28 | Drossmere | No results (near match only: Drexmere) | **Accept** |
+| 28 | Drossmere | No results (near matches only) | **Accept** |
 
 **Result:** 16 of 28 accepted, enough for 1 firm and 15 issuers.
 

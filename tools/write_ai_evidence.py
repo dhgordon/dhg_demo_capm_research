@@ -1,4 +1,6 @@
-"""Write evidence/04_ai_output.md and evidence/05_ai_evaluation.md from the tables (D-040–D-042).
+"""SUPERSEDED by tools/generate_evidence.py (D-048). Kept for the build history; its output is not the final-run evidence.
+
+Write evidence/04_ai_output.md and evidence/05_ai_evaluation.md from the tables (D-040–D-042).
 Usage: python3 -I tools/write_ai_evidence.py --profile <p>
 """
 import argparse
