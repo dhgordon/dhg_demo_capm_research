@@ -430,5 +430,5 @@ Every decision made during the build: the decision, the options considered, and 
 ## D-049 — Headline figures
 - **Date:** 2026-12-15
 - **Decision:** six headlines, in this order: coverage (15 of 15 drafts), time (10 min 12 s from data landing to refreshed state, excluding model time), quality (8 of 8 planted problems; 31 of 32 reconciled), AI triage (top 3 = the planted issuers; the score alone achieves it), Genie (15 of 15), and money ($2.4M a year, **not yet verified**). They're computed live into evidence/HEADLINES.md. The wording was drafted by the AI.
-- **Alternatives:** the AI-quality figure (15 of 15 grounded; 295 of 296 numbers) was left out, because the protocol withholds the "accurate, sourced draft" claim.
+- **Alternatives:** the AI-quality figure (15 of 15 grounded; 294 of 295 numbers) was left out, because the protocol withholds the "accurate, sourced draft" claim.
 - **Why:** [REWRITE IN YOUR WORDS]
