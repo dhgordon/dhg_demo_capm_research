@@ -15,11 +15,11 @@
 
 Writing an issuer update after an earnings release takes an analyst 16 hours over 2 days [ASSUMPTION]. They collect financials, read the earnings call transcript, check the news, compare results to consensus, and then write the note. Each analyst can only cover about 15–20 issuers [ASSUMPTION], so adding a sector means hiring more analysts.
 
-- Roughly half of the time an analyst spends on preparing an earnings release is gathering and reading, not thinking [ASSUMPTION]. This is based on an industry estimate that analysts spend 30–40% of their time collecting information [CHECK].
+- One estimate puts the time sell-side analysts spend manually collecting and analyzing company and industry research at up to 30–40%. 
 - Coverage only grows by adding analysts, and the firm faces a hiring freeze [ASSUMPTION].
-- Research-payment rules changed in the UK (joint payments allowed again from 1 August 2024) and the EU (the Listing Act removed the €1bn cap). Both put research quality and timeliness under explicit assessment [CHECK].
-- Clients have an alternative to a late update. In a 2026 survey, about 40% of institutional investors said they trust AI summaries as much as sell-side summaries [CHECK].
-- Research supervision requires every published claim to be supported and reviewed, which rules out "black-box" AI writing [CHECK].
+- Research-payment rules changed in the UK (joint payments allowed again from 1 August 2024) and the EU (the Listing Act removed the €1bn cap). Both put research quality and timeliness under explicit assessment.  Both regimes require explicit assessment of research quality and its value or usefulness. They do not explicitly require firms to assess research-delivery timeliness.
+- In Brunswick’s 2026 survey, 44% of institutional investors said they trust AI summaries of financial content as much as sell-side written summaries 
+- Research rules require firms to control how claims are sourced and substantiated. They don’t prohibit AI drafting, but published research must remain traceable, supportable, and subject to appropriate controls.
 
 Sources and the [CHECK] items are in [USE_CASE.md](USE_CASE.md) §3.
 
