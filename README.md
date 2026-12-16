@@ -73,7 +73,7 @@ The orchestration is in `resources/job.yml`. Full design: [BUILD_PLAN.md](BUILD_
 
 The full record, with the options considered, is in [DECISIONS.md](DECISIONS.md).
 
-1. **GenAI only, with an explainable score for the ranking (D-019, D-040).** We chose this over a trained model because the tone of the earnings call, a key indicator, can be discerned, sourced drafts can be written. This enables the morning queue to be ranked by transparent rules (surprise against consensus, plus the GenAI tone flag).
+1. **GenAI only, with an explainable score for the ranking (D-019, D-040).** We chose this over a trained model because tone can be read from the call and sourced drafts written without any labeled training data, and the queue is still ranked by transparent rules (surprise against consensus, plus the GenAI tone flag).
 2. **The earnings-day issuer update as the use case (D-005).** We chose it over new-sector coverage or a morning brief because it directly matches the success metric.
 3. **Planted problems and an answer key (D-011, D-036).** We chose 8 planted findings with a recount-from-files check over clean data because we wanted to present typical problems within the scope of a demonstration.
 4. **Quarantine instead of silent drops (D-024, D-037).** We chose to drop bad rows into a quarantine table with reasons over warn-only flags because this would demonstrate a realistic scenario. The manifest break is warn-only so it doesn't stop the demo.
