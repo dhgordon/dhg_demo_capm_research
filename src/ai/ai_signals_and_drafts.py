@@ -25,6 +25,7 @@ ap.add_argument("--catalog", default="capm_research_copilot_catalog")
 ap.add_argument("--schema", default="research")
 ap.add_argument("--model", default="databricks-gpt-5-4")
 ap.add_argument("--quarter", default="latest")
+ap.add_argument("--regenerate", default="false")  # D-047: generate once per issuer x quarter x prompt version unless forced
 a = ap.parse_args()
 spark = SparkSession.builder.getOrCreate()
 T = f"{a.catalog}.{a.schema}"
@@ -54,6 +55,13 @@ for n in news:
     if len(news_by[n["ticker"]]) < 6:
         news_by[n["ticker"]].append(n)
 
+existing = set()
+if a.regenerate.lower() != "true" and spark.catalog.tableExists(f"{T}.gold_update_drafts"):
+    existing = {x["ticker"] for x in spark.sql(f"""
+        SELECT d.ticker FROM {T}.gold_update_drafts d JOIN {T}.gold_issuer_signals s USING (ticker, fiscal_quarter, prompt_version)
+        WHERE d.fiscal_quarter = '{quarter}' AND d.prompt_version = '{P.PROMPT_VERSION}'
+          AND d.draft_json IS NOT NULL AND d.error_message IS NULL AND s.tone IS NOT NULL AND s.error_message IS NULL""").collect()}
+rows = [r for r in rows if r["ticker"] not in existing]
 inputs = []
 for r in rows:
     facts = {f"F.{c}": (str(r[c]) if c == "report_date" else float(r[c])) for c in FACT_COLS if r[c] is not None}
@@ -67,67 +75,69 @@ for r in rows:
 IN_SCHEMA = "ticker string, fiscal_quarter string, issuer_name string, sector string, report_date string, facts_json string, transcript_id string, transcript string, news_ids array<string>, news_text string"
 spark.createDataFrame([{k: i[k] for k in IN_SCHEMA_COLS} | {"tone_prompt": i["tone_prompt"]} for i in inputs], IN_SCHEMA + ", tone_prompt string").createOrReplaceTempView("v_inputs")
 
-esc = lambda s: s.replace("\\", "\\\\").replace("'", "\\'")  # noqa: E731
-tone_rf, draft_rf = esc(P.response_format("tone", P.TONE_SCHEMA)), esc(P.response_format("draft", P.DRAFT_SCHEMA))
-spark.sql(f"""
-  CREATE OR REPLACE TEMP VIEW v_tone AS
-  SELECT *, ai_query('{a.model}', tone_prompt, responseFormat => '{tone_rf}',
-                     modelParameters => named_struct('temperature', CAST(0.0 AS DOUBLE)), failOnError => false) AS tone_raw
-  FROM v_inputs""")
-tone_rows = spark.sql("SELECT ticker, tone_raw.result AS tone_json, tone_raw.errorMessage AS tone_error FROM v_tone").collect()
-tone_by = {t["ticker"]: t for t in tone_rows}
+tone_rows, draft_rows = [], []
+if inputs:
+    esc = lambda s: s.replace("\\", "\\\\").replace("'", "\\'")  # noqa: E731
+    tone_rf, draft_rf = esc(P.response_format("tone", P.TONE_SCHEMA)), esc(P.response_format("draft", P.DRAFT_SCHEMA))
+    spark.sql(f"""
+      CREATE OR REPLACE TEMP VIEW v_tone AS
+      SELECT *, ai_query('{a.model}', tone_prompt, responseFormat => '{tone_rf}',
+                         modelParameters => named_struct('temperature', CAST(0.0 AS DOUBLE)), failOnError => false) AS tone_raw
+      FROM v_inputs""")
+    tone_rows = spark.sql("SELECT ticker, tone_raw.result AS tone_json, tone_raw.errorMessage AS tone_error FROM v_tone").collect()
+    tone_by = {t["ticker"]: t for t in tone_rows}
 
-for i in inputs:
-    tj = json.loads(tone_by[i["ticker"]]["tone_json"]) if tone_by[i["ticker"]]["tone_json"] else {}
-    facts_txt = "\n".join(f"{k}: {v}" for k, v in json.loads(i["facts_json"]).items())
-    i["tone"] = tj.get("tone")
-    i["draft_prompt"] = P.DRAFT_PROMPT.format(issuer_name=i["issuer_name"], ticker=i["ticker"], sector=i["sector"],
-                                              quarter=quarter, report_date=i["report_date"], rules=P.RULES, facts=facts_txt,
-                                              tone=f"{tj.get('tone', 'unknown')}: {tj.get('reason', '')}",
-                                              news=i["news_text"], transcript_id=i["transcript_id"], transcript=i["transcript"])
-spark.createDataFrame([{k: i[k] for k in IN_SCHEMA_COLS} | {"tone": i["tone"], "draft_prompt": i["draft_prompt"]} for i in inputs], IN_SCHEMA + ", tone string, draft_prompt string").createOrReplaceTempView("v_inputs2")
-spark.sql(f"""
-  CREATE OR REPLACE TEMP VIEW v_draft AS
-  SELECT *, ai_query('{a.model}', draft_prompt, responseFormat => '{draft_rf}',
-                     modelParameters => named_struct('temperature', CAST(0.0 AS DOUBLE)), failOnError => false) AS draft_raw
-  FROM v_inputs2""")
-draft_df = spark.sql("SELECT ticker, fiscal_quarter, draft_raw.result AS draft_json, draft_raw.errorMessage AS draft_error FROM v_draft")
-draft_rows = draft_df.collect()
+    for i in inputs:
+        tj = json.loads(tone_by[i["ticker"]]["tone_json"]) if tone_by[i["ticker"]]["tone_json"] else {}
+        facts_txt = "\n".join(f"{k}: {v}" for k, v in json.loads(i["facts_json"]).items())
+        i["tone"] = tj.get("tone")
+        i["draft_prompt"] = P.DRAFT_PROMPT.format(issuer_name=i["issuer_name"], ticker=i["ticker"], sector=i["sector"],
+                                                  quarter=quarter, report_date=i["report_date"], rules=P.RULES, facts=facts_txt,
+                                                  tone=f"{tj.get('tone', 'unknown')}: {tj.get('reason', '')}",
+                                                  news=i["news_text"], transcript_id=i["transcript_id"], transcript=i["transcript"])
+    spark.createDataFrame([{k: i[k] for k in IN_SCHEMA_COLS} | {"tone": i["tone"], "draft_prompt": i["draft_prompt"]} for i in inputs], IN_SCHEMA + ", tone string, draft_prompt string").createOrReplaceTempView("v_inputs2")
+    spark.sql(f"""
+      CREATE OR REPLACE TEMP VIEW v_draft AS
+      SELECT *, ai_query('{a.model}', draft_prompt, responseFormat => '{draft_rf}',
+                         modelParameters => named_struct('temperature', CAST(0.0 AS DOUBLE)), failOnError => false) AS draft_raw
+      FROM v_inputs2""")
+    draft_df = spark.sql("SELECT ticker, fiscal_quarter, draft_raw.result AS draft_json, draft_raw.errorMessage AS draft_error FROM v_draft")
+    draft_rows = draft_df.collect()
 
-meta = f"'{a.model}' AS model, '{P.PROMPT_VERSION}' AS prompt_version, current_timestamp() AS generated_at"
-spark.createDataFrame([{"ticker": i["ticker"], "fiscal_quarter": quarter, "facts_json": i["facts_json"],
-                        "transcript_id": i["transcript_id"], "news_ids": i["news_ids"],
-                        "tone_prompt": P.TONE_PROMPT.format(rules=P.TONE_RULES, transcript_id=i["transcript_id"], transcript="<transcript>"),
-                        "draft_prompt_template": P.DRAFT_PROMPT[:400]} for i in inputs], "ticker string, fiscal_quarter string, facts_json string, transcript_id string, news_ids array<string>, tone_prompt string, draft_prompt_template string").createOrReplaceTempView("v_in_store")
-spark.createDataFrame([{"ticker": t["ticker"], "tone_json": t["tone_json"], "tone_error": t["tone_error"]} for t in tone_rows], "ticker string, tone_json string, tone_error string").createOrReplaceTempView("v_tone_store")
-spark.createDataFrame([{"ticker": d["ticker"], "draft_json": d["draft_json"], "draft_error": d["draft_error"]} for d in draft_rows], "ticker string, draft_json string, draft_error string").createOrReplaceTempView("v_draft_store")
+    meta = f"'{a.model}' AS model, '{P.PROMPT_VERSION}' AS prompt_version, current_timestamp() AS generated_at"
+    spark.createDataFrame([{"ticker": i["ticker"], "fiscal_quarter": quarter, "facts_json": i["facts_json"],
+                            "transcript_id": i["transcript_id"], "news_ids": i["news_ids"],
+                            "tone_prompt": P.TONE_PROMPT.format(rules=P.TONE_RULES, transcript_id=i["transcript_id"], transcript="<transcript>"),
+                            "draft_prompt_template": P.DRAFT_PROMPT[:400]} for i in inputs], "ticker string, fiscal_quarter string, facts_json string, transcript_id string, news_ids array<string>, tone_prompt string, draft_prompt_template string").createOrReplaceTempView("v_in_store")
+    spark.createDataFrame([{"ticker": t["ticker"], "tone_json": t["tone_json"], "tone_error": t["tone_error"]} for t in tone_rows], "ticker string, tone_json string, tone_error string").createOrReplaceTempView("v_tone_store")
+    spark.createDataFrame([{"ticker": d["ticker"], "draft_json": d["draft_json"], "draft_error": d["draft_error"]} for d in draft_rows], "ticker string, draft_json string, draft_error string").createOrReplaceTempView("v_draft_store")
 
-spark.sql(f"""CREATE TABLE IF NOT EXISTS {T}.ai_inputs (ticker STRING, fiscal_quarter STRING, prompt_version STRING, model STRING,
-  facts_json STRING, transcript_id STRING, news_ids ARRAY<STRING>, generated_at TIMESTAMP)
-  COMMENT 'Exact inputs given to the GenAI step per issuer and prompt version (timing rule: EVAL_PROTOCOL.md §4). Synthetic data.'""")
-spark.sql(f"""CREATE TABLE IF NOT EXISTS {T}.gold_issuer_signals (ticker STRING, fiscal_quarter STRING, prompt_version STRING, model STRING,
-  tone STRING, evidence_quote STRING, reason STRING, tone_json STRING, error_message STRING, generated_at TIMESTAMP)
-  COMMENT 'GenAI tone flag per issuer x quarter x prompt version, with a verbatim evidence quote. UNPUBLISHED research. Synthetic data.'""")
-spark.sql(f"""CREATE TABLE IF NOT EXISTS {T}.gold_update_drafts (ticker STRING, fiscal_quarter STRING, prompt_version STRING, model STRING,
-  draft_json STRING, summary STRING, next_action STRING, error_message STRING, generated_at TIMESTAMP)
-  COMMENT 'GenAI sourced draft issuer update per issuer x quarter x prompt version. UNPUBLISHED until approved by an analyst. Synthetic data.'""")
-spark.sql(f"""MERGE INTO {T}.ai_inputs t USING (SELECT ticker, '{quarter}' AS fiscal_quarter, facts_json, transcript_id, news_ids, {meta} FROM v_in_store) s
-  ON t.ticker = s.ticker AND t.fiscal_quarter = s.fiscal_quarter AND t.prompt_version = s.prompt_version
-  WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *""")
-spark.sql(f"""MERGE INTO {T}.gold_issuer_signals t USING (
-    SELECT ticker, '{quarter}' AS fiscal_quarter, '{P.PROMPT_VERSION}' AS prompt_version, '{a.model}' AS model,
-           get_json_object(tone_json, '$.tone') AS tone, get_json_object(tone_json, '$.evidence_quote') AS evidence_quote,
-           get_json_object(tone_json, '$.reason') AS reason, tone_json, tone_error AS error_message, current_timestamp() AS generated_at
-    FROM v_tone_store) s
-  ON t.ticker = s.ticker AND t.fiscal_quarter = s.fiscal_quarter AND t.prompt_version = s.prompt_version
-  WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *""")
-spark.sql(f"""MERGE INTO {T}.gold_update_drafts t USING (
-    SELECT ticker, '{quarter}' AS fiscal_quarter, '{P.PROMPT_VERSION}' AS prompt_version, '{a.model}' AS model, draft_json,
-           get_json_object(draft_json, '$.summary') AS summary, get_json_object(draft_json, '$.next_action.action') AS next_action,
-           draft_error AS error_message, current_timestamp() AS generated_at
-    FROM v_draft_store) s
-  ON t.ticker = s.ticker AND t.fiscal_quarter = s.fiscal_quarter AND t.prompt_version = s.prompt_version
-  WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *""")
+    spark.sql(f"""CREATE TABLE IF NOT EXISTS {T}.ai_inputs (ticker STRING, fiscal_quarter STRING, prompt_version STRING, model STRING,
+      facts_json STRING, transcript_id STRING, news_ids ARRAY<STRING>, generated_at TIMESTAMP)
+      COMMENT 'Exact inputs given to the GenAI step per issuer and prompt version (timing rule: EVAL_PROTOCOL.md §4). Synthetic data.'""")
+    spark.sql(f"""CREATE TABLE IF NOT EXISTS {T}.gold_issuer_signals (ticker STRING, fiscal_quarter STRING, prompt_version STRING, model STRING,
+      tone STRING, evidence_quote STRING, reason STRING, tone_json STRING, error_message STRING, generated_at TIMESTAMP)
+      COMMENT 'GenAI tone flag per issuer x quarter x prompt version, with a verbatim evidence quote. UNPUBLISHED research. Synthetic data.'""")
+    spark.sql(f"""CREATE TABLE IF NOT EXISTS {T}.gold_update_drafts (ticker STRING, fiscal_quarter STRING, prompt_version STRING, model STRING,
+      draft_json STRING, summary STRING, next_action STRING, error_message STRING, generated_at TIMESTAMP)
+      COMMENT 'GenAI sourced draft issuer update per issuer x quarter x prompt version. UNPUBLISHED until approved by an analyst. Synthetic data.'""")
+    spark.sql(f"""MERGE INTO {T}.ai_inputs t USING (SELECT ticker, '{quarter}' AS fiscal_quarter, facts_json, transcript_id, news_ids, {meta} FROM v_in_store) s
+      ON t.ticker = s.ticker AND t.fiscal_quarter = s.fiscal_quarter AND t.prompt_version = s.prompt_version
+      WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *""")
+    spark.sql(f"""MERGE INTO {T}.gold_issuer_signals t USING (
+        SELECT ticker, '{quarter}' AS fiscal_quarter, '{P.PROMPT_VERSION}' AS prompt_version, '{a.model}' AS model,
+               get_json_object(tone_json, '$.tone') AS tone, get_json_object(tone_json, '$.evidence_quote') AS evidence_quote,
+               get_json_object(tone_json, '$.reason') AS reason, tone_json, tone_error AS error_message, current_timestamp() AS generated_at
+        FROM v_tone_store) s
+      ON t.ticker = s.ticker AND t.fiscal_quarter = s.fiscal_quarter AND t.prompt_version = s.prompt_version
+      WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *""")
+    spark.sql(f"""MERGE INTO {T}.gold_update_drafts t USING (
+        SELECT ticker, '{quarter}' AS fiscal_quarter, '{P.PROMPT_VERSION}' AS prompt_version, '{a.model}' AS model, draft_json,
+               get_json_object(draft_json, '$.summary') AS summary, get_json_object(draft_json, '$.next_action.action') AS next_action,
+               draft_error AS error_message, current_timestamp() AS generated_at
+        FROM v_draft_store) s
+      ON t.ticker = s.ticker AND t.fiscal_quarter = s.fiscal_quarter AND t.prompt_version = s.prompt_version
+      WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *""")
 
 # Morning queue: rank comes from the explainable score only; the tone flag enters as one named component.
 spark.sql(f"""CREATE OR REPLACE VIEW {T}.gold_coverage_queue
@@ -143,7 +153,7 @@ spark.sql(f"""CREATE OR REPLACE VIEW {T}.gold_coverage_queue
   WHERE g.fiscal_quarter = (SELECT max(fiscal_quarter) FROM {T}.gold_earnings_surprise)""")
 
 summary = {"task": "ai_signals_and_drafts", "quarter": quarter, "model": a.model, "prompt_version": P.PROMPT_VERSION,
-           "issuers": len(inputs), "tone_errors": sum(1 for t in tone_rows if t["tone_error"]),
+           "generated": len(inputs), "reused_existing": len(existing), "tone_errors": sum(1 for t in tone_rows if t["tone_error"]),
            "draft_errors": sum(1 for d in draft_rows if d["draft_error"]),
            "tones": {t["ticker"]: (json.loads(t["tone_json"]).get("tone") if t["tone_json"] else None) for t in tone_rows},
            "seconds": round(time.time() - t0, 1)}

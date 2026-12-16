@@ -31,6 +31,9 @@ variables:
   genie_space_id:
     description: Genie space for the app (D-045); see src/genie/space.json
     default: 01f1f8c251c715b89bab9f245aeba27d
+  trigger_pause_status:
+    description: PAUSED during resets, UNPAUSED for the live file-arrival trigger (D-047)
+    default: UNPAUSED
   text_model:
     description: Foundation Model endpoint that writes the synthetic transcripts and news (D-015)
     default: databricks-claude-opus-5-5
