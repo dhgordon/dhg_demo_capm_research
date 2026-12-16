@@ -116,6 +116,7 @@ src/genie/                    benchmarks, ground truth, exported space definitio
 src/app/                      Research Workbench (FastAPI)
 tools/                        evidence generator, smoke tests, setup and grant scripts
 evidence/                     generated proof for every stage; start at evidence/README.md
+deck/                         business deck (PDF) and its slide text with speaker notes
 ```
 
 **Prerequisites:**

@@ -432,3 +432,13 @@ Every decision made during the build: the decision, the options considered, and 
 - **Decision:** six headlines, in this order: coverage (15 of 15 drafts), time (10 min 12 s from data landing to refreshed state, excluding model time), quality (8 of 8 planted problems; 31 of 32 reconciled), AI triage (top 3 = the planted issuers; the score alone achieves it), Genie (15 of 15), and money ($2.4M a year, **not yet verified**). They're computed live into evidence/HEADLINES.md. The wording was drafted by the AI.
 - **Alternatives:** the AI-quality figure (15 of 15 grounded; 294 of 295 numbers) was left out, because the protocol withholds the "accurate, sourced draft" claim.
 - **Why:** [REWRITE IN YOUR WORDS]
+
+## D-050 — Business deck: outline, numbers and pilot
+- **Date:** 2026-12-16
+- **Decision:**
+  - **Outline:** the 12 proposed slides and action titles, approved as is (title; the answer up front; problem and why now; today versus tomorrow; one flow; the demo set-up; each leader's KPIs; the value case; trust; the platform; a bounded pilot; close).
+  - **Numbers (option a):** headline figures come from evidence/HEADLINES.md. Other numbers are allowed only with their label on the slide: the 16-hour baseline and the USE_CASE.md §6 value drivers as illustrative assumptions, the checked public figures with their source (Capco 2025; Brunswick 2026), and the evaluation results from evidence/05 (294 of 295; 14 of 15).
+  - **Pilot:** one sector of 15 issuers over one earnings season, in three phases: weeks 1–3 connect the feeds and the coverage list; a shadow run during the season; measure and decide 2 weeks after.
+  - **Build:** a copy of the corporate template ("TEMPLATE Databricks Corporate Slide 2025"), built by tools/build_deck.py with the template's layouts, DM Sans and theme colours; PDF in deck/, slide text and speaker notes in deck/speaker_notes.md.
+- **Alternatives:** (b) add the extra numbers to HEADLINES.md through the evidence generator first; (c) HEADLINES figures only, with the other points in words.
+- **Why:** [REWRITE IN YOUR WORDS]
