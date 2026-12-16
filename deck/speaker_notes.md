@@ -1,51 +1,124 @@
 # Business deck — slide titles and speaker notes
 
-The speaker notes are drafts marked [YOUR WORDS]. Figures come from evidence/HEADLINES.md, or are labelled with their source or as illustrative assumptions (USE_CASE.md §6). Synthetic data only.
+The speaker notes are the per-slide script from deck/roleplay-run-sheet.md (Say, Point, Lead, Ready), drafts marked [YOUR WORDS]. Figures come from evidence/HEADLINES.md, or are labelled with their source or as illustrative assumptions (USE_CASE.md §6). Synthetic data only.
 
 ## 1. Every issuer that reports overnight has a sourced draft by morning
 
-[YOUR WORDS] Open with the change we deliver: every issuer that reports overnight has a sourced draft by morning, so analysts review instead of gather. Everything you will see runs on synthetic data: the research firm and all 15 issuers are invented and labelled "(synthetic)".
+[YOUR WORDS]
+Say: This is about one moment: the morning after earnings. Today an update takes about two days. We'll show every reporting issuer with a sourced draft by morning, so your analysts review instead of gather. For you, that means updates out the same day.
+Point: The title.
+Lead: "Let me give you the answer first."
+Ready:
+- Is this real data? No. It's entirely synthetic: an invented firm and 15 invented issuers, each labelled "(synthetic)".
+- Is this a product? It's a working prototype built on the Databricks platform, not a packaged product.
 
 ## 2. 15 of 15 drafts by morning, the full refresh in 10 minutes, and every planted data problem caught
 
-[YOUR WORDS] Lead with the outcome. Every issuer that reported overnight had a sourced draft by morning: 15 of 15. From the data landing to a refreshed queue, governed tables and review records in 10 min 12 s (this run reused the drafts, so it excludes model time; generating the 15 drafts took 75.5 s of task time). Every planted data problem was caught: 8 of 8; 31 of 32 feed-periods reconciled, with the 1 expected break. Genie answers coverage questions correctly: 15 of 15 benchmark questions match the ground truth. All of this is synthetic data, measured live. The ask is a one-sector pilot over one earnings season. Sources: evidence/HEADLINES.md H1, H2, H3, H5.
+[YOUR WORDS]
+Say: Every issuer that reported overnight had a sourced draft by morning: 15 of 15. From the data landing to a refreshed queue, governed tables and review records took 10 minutes 12 seconds, excluding model time. Every planted data problem was caught, 8 of 8, and Genie answered all 15 benchmark questions correctly. For you, it means the morning starts with review, not collection. Ask the room: "Which of these four matters most to you?"
+Point: Each number, left to right, then the ask bar.
+Lead: "Here's why that matters now."
+Ready:
+- Why exclude model time? That run reused the drafts. Generating all 15 took 75.5 seconds of task time.
+- Who planted the problems? We did, to test the pipeline. The answer key and the recount are in evidence 00 and 02.
+- What is the ask? A one-sector pilot over one earnings season (slide 11).
 
 ## 3. An issuer update takes 2 days, and clients won't wait
 
-[YOUR WORDS] The pain in one number: about 16 hours of analyst and associate work per update, over about 2 days. That number is an illustrative assumption for a firm like this, not a measurement. Most of it is gathering and reading: one industry estimate (Capco Institute Journal 61, 2025) puts the time sell-side analysts spend manually collecting and analyzing research at up to 30–40%. Why now: the UK (from 1 August 2024) and the EU Listing Act changed research-payment rules, and both require explicit assessment of research quality and its value. Clients have an alternative to a late update: in Brunswick's 2026 survey, 44% of institutional investors said they trust AI summaries of financial content as much as sell-side summaries. And coverage only grows by adding analysts, during a hiring freeze (assumption). Sources: USE_CASE.md §2 and §3.
+[YOUR WORDS]
+Say: An update takes about 16 hours of analyst and associate work over about 2 days. That's our illustrative assumption for a firm like yours, and one industry estimate puts collection and analysis at up to 30–40% of an analyst's time. Meanwhile, payment rules assess research quality, and 44% of institutional investors trust AI summaries as much as sell-side ones (Brunswick, 2026). For you, a late update is a lost read. Ask the room: "How close is 16 hours to what you see?"
+Point: The 16 hours, then the four reasons.
+Lead: "So what changes for the analyst?"
+Ready:
+- Where does 16 hours come from? It's an assumption for a firm like this (USE_CASE.md §2). The pilot replaces it with your publishing timestamps.
+- Do the rules require timeliness? No. UK and EU rules require assessment of research quality and its value, not delivery speed. Timeliness is a commercial point.
+- Source for 30–40%? Capco Institute Journal 61 (2025).
 
 ## 4. Analysts stop gathering and start reviewing
 
-[YOUR WORDS] Walk the four steps. Gathering: today an associate copies financials and consensus from a vendor terminal into spreadsheets; tomorrow the data lands and is cleaned before the analyst starts. Triage: today issuers are worked in calendar order; tomorrow a morning queue ranks them by transparent rules (surprise against consensus and guidance, plus a GenAI flag for cautious call tone). Drafting: today the analyst writes from a blank page; tomorrow they start from a sourced draft, edit it and approve it. Oversight: today the Head of Research asks associates for status; tomorrow they ask Genie. Source: USE_CASE.md §5.
+[YOUR WORDS]
+Say: Four steps change. Gathering lands and is cleaned automatically, and triage becomes a ranked queue. Drafting starts from a sourced draft instead of a blank page, and oversight becomes a plain-language question. For you, the analyst's time moves from collecting to judging.
+Point: The Drafting row.
+Lead: "Here's how it flows end to end."
+Ready:
+- Does the AI publish? No. A person approves every update; nothing publishes automatically.
+- Does it change estimates or ratings? No, that's out of scope. The analyst decides.
 
 ## 5. One flow from vendor file to analyst approval; people step in only to review and approve
 
-[YOUR WORDS] One connected flow. Raw vendor files land in a governed volume, one folder per quarter, with control-total manifests written last. Their arrival starts one Lakeflow Job: the pipeline cleans and reconciles, an explainable score ranks the issuers, and GenAI writes a tone flag and a sourced draft for each. Only the last two steps need a person: the analyst reviews and edits in the app, then approves, and the approval is recorded with who and when. The measured run: from the data landing to a refreshed queue, governed tables and review records in 10 min 12 s, excluding model time because the drafts were reused (evidence/HEADLINES.md H2).
+[YOUR WORDS]
+Say: Vendor files land, and one Lakeflow Job cleans, reconciles, scores and drafts them, starting by itself when the files arrive. A person steps in for only two steps, review and approve, and both are recorded with who and when. For you, people spend their time where judgement matters.
+Point: Boxes 1–4 (automated), then the red boxes 5 and 6 (a person).
+Lead: "Let me show you. Here's what to watch for."
+Ready:
+- What starts the job? A file-arrival trigger on the manifests, which are written last in every drop.
+- What if two drops arrive together? The job queues. One run at a time (max concurrent runs 1).
 
 ## 6. What you're about to see: four stops in about 15 minutes
 
-[YOUR WORDS] Set up the demo so they know what to look for. Stop 1: the 2026Q3 drop lands and the job starts by itself; watch the quarantine and the reconciliation (31 of 32 feed-periods reconcile, with the 1 expected break). Stop 2: the morning queue; the top 3 are the 3 planted issuers, ZDRV, ZFNW and ZPRV, where calendar order would rank them 4, 5 and 6 (H4). Stop 3: an issuer's sourced draft; every claim cites its fact, transcript or news item, and approving writes a history row in Lakebase. Stop 4: Ask Genie as the Head of Research, then show that a Sales reader sees unpublished fields masked. All data is synthetic.
+[YOUR WORDS]
+Say: Four stops: the data landing, the morning queue, one issuer's review, and Genie. Watch three things: the issuers that need attention rank first, every claim in the draft points to its source, and each person sees only what they're entitled to. For you, that's speed, trust and control in one screen.
+Point: The "Watch for" lines.
+Lead: "Stop 1: the overnight drop."
+Ready:
+- Is it live? Stops 2–4 are live. Stop 1 is the completed run from the landing, because the full job takes about 10 minutes.
 
 ## 7. Each leader's own KPI moves
 
-[YOUR WORDS] Each leader sees their own KPI. For the Head of Capital Markets Research: the share of issuer updates published within 24 hours, and the cost per covered issuer. For the Research team: the median time from release to an approved update, and issuers covered per analyst. The demo measured readiness (15 of 15 drafts by morning) and pipeline time (10 min 12 s, excluding model time). It cannot measure hours or cost on synthetic data, so the pilot measures them from the app's timestamps. The 30% to 80% and 16 to 22 figures are illustrative assumptions from USE_CASE.md §6, not results.
+[YOUR WORDS]
+Say: For you as Head of Research, it's the share of updates published within 24 hours, and cost per covered issuer. For the analysts, it's the median time from release to an approved update, and issuers per analyst. The demo measured readiness and pipeline time; the pilot measures the rest from the app's own timestamps. For you, it's your KPI, measured, not modelled.
+Point: One KPI per column, then the "Pilot:" lines.
+Lead: "Here's what that could be worth."
+Ready:
+- Where do 30% → 80% come from? They're illustrative assumptions (USE_CASE.md §6), not results.
+- How will you measure? From the draft-ready, edit and approval timestamps that Lakebase stores per review.
 
 ## 8. About $2.4M a year of analyst capacity, with every assumption on the slide
 
-[YOUR WORDS] Be explicit that this is illustrative. About $2.4M a year of analyst capacity freed (an assumption, not yet verified): 1,600 updates a year, times 10 hours saved each, times $150 blended loaded cost an hour (USE_CASE.md §6, evidence/HEADLINES.md H6). The 10 hours come from 16 hours down to 6: gathering and reading are mostly automated, and drafting halves with a sourced first draft. The firm can take the same capacity as coverage instead, 16 to 22 issuers per analyst; that is an alternative use, not extra value. Hours saved are not measured in a synthetic demo (EVAL_PROTOCOL.md §1); the pilot measures them.
+[YOUR WORDS]
+Say: About $2.4M a year of analyst capacity freed. That's an assumption, not yet verified: 1,600 updates a year, times 10 hours saved each, times $150 an hour. Or take it as coverage: 16 to 22 issuers per analyst with no new hires, which is an alternative use of the same capacity, not extra value. For you, the pilot turns this into a measured number. Ask the room: "Which assumption would you change first?"
+Point: $2.4M, then each assumption row.
+Lead: "Why should you trust any of this?"
+Ready:
+- Is $2.4M a saving? It's capacity, not cash, unless you choose to reduce cost.
+- Why 10 hours? 16 hours down to 6: gathering and reading are mostly automated, and drafting halves.
+- Hours measured? No. They're not measurable in a synthetic demo; the pilot measures them.
 
 ## 9. You can trust it because every claim is sourced, governed and checked, and we show where it fell short
 
-[YOUR WORDS] Four reasons to trust it. Governance: Unity Catalog applies a sector row filter and masks from an entitlements table, so an analyst sees only their sector and Sales sees results but not unpublished scores, reasons or tone; a non-admin service principal was denied the upstream tables. Data: 8 of 8 planted problems were caught, and 31 of 32 feed-periods reconciled with the 1 expected break. AI: every claim cites its source, and four judges from a different model family checked the drafts against a protocol written before the results. Limits: we make no "accurate, sourced draft" claim yet; after one iteration 294 of 295 numbers match and sourcing is 14 of 15 (evidence/05). A person approves every update.
+[YOUR WORDS]
+Say: Unity Catalog decides what each person sees, and the data is checked before anyone reads it: 8 of 8 planted problems caught. Every claim carries a source, and judges from a different model family checked the drafts. We also show the limits: 294 of 295 numbers match and sourcing is 14 of 15, so we make no "accurate draft" claim yet, and a person approves every update. For you, trust is shown, not asserted.
+Point: The "Honest about the limits" card.
+Lead: "Here's the platform underneath."
+Ready:
+- What failed? One draft repeated a transcript figure that disagreed with the gold data, and one tone quote wasn't verbatim (evidence 05).
+- Why not iterate until it passes? That would tune the prompt to the test quarter. We stopped at one iteration, as the protocol said.
 
 ## 10. Six Databricks capabilities on one governed platform
 
-[YOUR WORDS] For the technical buyer, one page. Lakeflow Spark Declarative Pipelines in SQL ingest five feeds with Auto Loader and apply 18 quality rules, with quarantine and reconciliation; one Lakeflow Job runs everything on a file-arrival trigger. Unity Catalog governs it all, with entitlements as data, a row filter and column masks, tags and lineage. GenAI uses ai_query with a strict JSON schema at temperature 0, evaluated with MLflow 3. Lakebase holds the review workflow, and Lakehouse Sync streams its history back to Unity Catalog. Genie answers coverage questions over two governed tables. The Databricks App runs every read as the signed-in person. Everything is serverless and deployed as one bundle. Code: the repository README.
+[YOUR WORDS]
+Say: Six capabilities on one platform: Lakeflow, Unity Catalog, GenAI with MLflow evaluation, Lakebase, Genie and the app. Everything is serverless and deployed as one bundle. For you, there's one place to govern, run and audit.
+Point: Unity Catalog, then the footer.
+Lead: "So how do we prove it with your data?"
+Ready:
+- Can we see the code? Yes. The repository has the code, and every stage has text evidence regenerated from the live workspace.
+- Which model? A GPT-family model for drafting, and a Claude-family model as judge, so the judge is from a different family.
 
 ## 11. Prove it in one sector over one earnings season
 
-[YOUR WORDS] Keep the pilot bounded: one sector of 15 issuers over one earnings season. Weeks 1 to 3: connect the vendor feeds and the coverage list. During the season: a shadow run alongside today's process, so nothing is published from the pilot without the normal review. Two weeks after the season: measure and decide. Success means the median time from release to an approved update beats your baseline, the share of updates published within 24 hours rises, and approved updates carry zero unsourced claims. From you: feed access, one sector team, a compliance reviewer, and your baseline publishing timestamps.
+[YOUR WORDS]
+Say: One sector, 15 issuers, one earnings season. Weeks 1–3 connect your feeds, then we shadow-run alongside today's process and measure two weeks after the season. Success means the median time to an approved update beats your baseline, more updates go out within 24 hours, and approved updates carry zero unsourced claims. For you, it's a bounded decision with your own numbers. Ask the room: "Which sector would you start with?"
+Point: Success criteria, then "What we need from you".
+Lead: "So here's what I'm asking for."
+Ready:
+- Why shadow? Nothing changes for clients until the numbers are in.
+- Who does the work? We do the set-up. You give us one sector team, a compliance reviewer, feed access and baseline timestamps.
 
 ## 12. Choose the sector, and the next earnings season is the pilot
 
-[YOUR WORDS] Close on the decision. Choose the sector, and the next earnings season is the pilot. Next steps: agree the sector and the team, name a compliance reviewer, and share feed access and baseline timestamps, so set-up can start in week 1. Repeat the headline: every issuer that reported overnight had a sourced draft by morning, 15 of 15, on synthetic data.
+[YOUR WORDS]
+Say: Every issuer that reported overnight had a sourced draft by morning: 15 of 15. The value case is about $2.4M of capacity, as an assumption we'll measure. My ask: choose the sector today, and let's hold a 45-minute scoping session on [DATE — your choice, for example Tuesday 12 January 2027] with the sector lead and a compliance reviewer. PAUSE and wait for the answer.
+Point: The three next steps.
+Lead: "What questions do you have?"
+Ready:
+- Not ready to choose? "What would you need to see to choose?" Then agree that as the next step, with a date.

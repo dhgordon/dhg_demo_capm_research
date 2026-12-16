@@ -5,6 +5,7 @@ assumption from USE_CASE.md §6 (builder decision, deck outline option a). Speak
 
 Usage: GTOKEN=<google oauth token> python3 -I tools/build_deck.py <template-file-id>   (copies the template, then builds the copy)
 Also writes deck/speaker_notes.md (the slide text and notes, because the PDF has no notes).
+After a rebuild, run tools/update_deck_notes.py to replace these first-draft notes with the run-sheet script.
 """
 import json
 import os
