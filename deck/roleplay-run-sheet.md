@@ -347,3 +347,72 @@ Offer: "Do you want to go deeper on any of these?" Spend up to 8 minutes in tota
 | "About $2.4M a year of analyst capacity freed (an assumption, not yet verified)." | HEADLINES H6; USE_CASE.md §6 | Any measured hours or cost |
 | "Every claim carries a source; sourcing is 14 of 15 and 294 of 295 numbers match." | evidence 05 | Accuracy on real data; it's one quarter |
 | "Sales sees reported results but not unpublished scores, reasons or tone; a non-admin identity is denied upstream tables." | evidence 06, 10 | Groups from your identity provider |
+
+---
+
+## Appendix — Running the demo from the Databricks workspace UI
+
+These are the UI steps, in order. The job, pipeline and app names were checked against the bundle; the menu labels may differ slightly in the UI.
+
+### A. Reset to a clean state (45–60 minutes before the session)
+
+This must happen within 24 hours of the session, or the Overview's "late" card shows 15. It changes the evidence, so run it only after you've approved it on the day.
+
+1. **Pause the trigger.** In **Jobs & Pipelines**, open **[dev] Research Copilot - daily** and click **Pause** under **Schedules & Triggers**. Otherwise the reset's own files start the job.
+2. **Put 2026Q3 back into holdback.**
+   - Open **[dev] Research Copilot - synthetic source exports** and choose **Run now with different parameters**.
+   - Set `mode` = `generate` and run it. Wait for **Succeeded**.
+3. **Rebuild the pipeline from scratch.** Open **[dev] Research Copilot - pipeline**, use the arrow next to **Start** to choose **Full refresh all**, and confirm. Wait for **Completed** (about 4 minutes).
+4. **Clear the Lakebase review records.** In Lakebase, open project **research-workbench**, branch **production**, then **SQL Editor**, and run:
+   ```sql
+   DELETE FROM workflow.review_events;
+   DELETE FROM workflow.update_reviews;
+   ```
+5. **Check your persona.** In the workspace **SQL Editor** (serverless warehouse), run the query below. It should return `P1 | ALL | true`; if not, use the "switch back" update in section C.
+   ```sql
+   SELECT persona, allowed_sector, can_see_unpublished
+   FROM capm_research_copilot_catalog.research.entitlements WHERE principal = current_user();
+   ```
+6. **Do a clean run of 2026Q2.** On **[dev] Research Copilot - daily**, click **Run now** and wait until all 7 tasks succeed (about 10 minutes). The app now shows 2026Q2.
+7. **Resume the trigger.** Click **Resume** under **Schedules & Triggers**.
+
+### B. Land the overnight drop (at least 20 minutes before the session)
+
+1. **Release 2026Q3.** Open **[dev] Research Copilot - synthetic source exports**, choose **Run now with different parameters**, set `mode` = `release`, and run it. Data is copied first and manifests last.
+2. **Watch the job start by itself.** On **[dev] Research Copilot - daily**, open the **Runs** tab.
+   - A new run appears with trigger **File arrival**. Wait until all 7 tasks are green (about 10 minutes).
+   - The drafts are reused, so this run is the 10 min 12 s path, and the "late" count starts at 0.
+3. **Keep this run open in a tab** for stop 1.
+
+### C. Run the demo
+
+**Warm-up (5 minutes before):**
+1. Open **Compute → Apps → research-wb-david-gordon** and check it shows **Running**. Open its URL.
+2. Click **Overview**, **Morning queue**, **Dravmont Semiconductor** and **Ask Genie** once each, and ask one Genie question.
+3. Check the header reads **P1 Head of Capital Markets Research**.
+4. Open the recordings, one tab per stop.
+
+**Stops 1–4:** follow section 5. The ZDRV clicks, labels and expected values are there.
+
+**Sales view (optional, better recorded):**
+1. In the workspace SQL Editor, switch to P3:
+   ```sql
+   UPDATE capm_research_copilot_catalog.research.entitlements SET persona = 'P3', can_see_unpublished = false WHERE principal = current_user();
+   ```
+2. Reload the app. The header shows "P3 Sales reader … unpublished fields hidden".
+3. Switch back to P1:
+   ```sql
+   UPDATE capm_research_copilot_catalog.research.entitlements SET persona = 'P1', can_see_unpublished = true WHERE principal = current_user();
+   ```
+
+### D. Afterwards (to repeat the demo)
+
+Put ZDRV back to new in the Lakebase SQL Editor. The history keeps the extra rows, which is expected.
+
+```sql
+UPDATE workflow.update_reviews
+SET status = 'new', owner_role = NULL, analyst_notes = NULL, edited_text = NULL, approved_at = NULL, approved_by = NULL
+WHERE ticker = 'ZDRV' AND fiscal_quarter = '2026Q3';
+```
+
+After a reset and release, the committed evidence describes the earlier runs. Rerun `.venv/bin/python -I tools/generate_evidence.py --profile <p>` (CLI) and check that the HEADLINES values are unchanged.
